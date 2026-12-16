@@ -1,0 +1,18 @@
+{
+  "name": "शास्त्र सिन्धु",
+  "short_name": "शास्त्र सिन्धु",
+  "description": "श्रीमद्भागवत: श्लोक, हिन्दी अर्थ और आचार्यों की टीकाएँ",
+  "lang": "hi",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFDF9",
+  "theme_color": "#FFFDF9",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

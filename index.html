@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shastra Sindhu</title>
+<meta name="claude:search" content="Shastra Sindhu, a Hindi reader app for the Shrimad Bhagavatam: every built chapter with Sanskrit shloks and Hindi meaning, the commentaries of the acharyas (Sridhara Swami, Viraraghava, Vijayadhvaja, Vallabha, Sanatana, Jiva and Vishvanatha Chakravarti, Hari Suri) shown Sanskrit sentence by Hindi sentence, Srila Prabhupada's translation and purport in Hindi, and pravachan summaries with video timestamps. Browse cantos and chapters, read in two views, filter to one acharya, save shloks and write notes. All Hindi is machine-translated and not yet checked.">
+<meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15110F" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="शास्त्र सिन्धु">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light;
+--page:#F1ECE4;--paper:#FFFDF9;--soft:#F7F2EA;--card:#FFFFFF;--ink:#241C16;--ink2:#62574D;--ink3:#8A7E72;
+--line:#EAE2D6;--line2:#D7CBBA;--gold:#A2761C;--acc:#8C1D2F;--acc-ink:#FFFFFF;--tint:#F8EBEC;
+--f-ui:Mukta,"Noto Sans Devanagari",system-ui,sans-serif;
+--f-read:"Noto Serif Devanagari","Tiro Devanagari Hindi",serif;
+--f-shlok:"Tiro Devanagari Sanskrit","Noto Serif Devanagari",serif;
+--fs:1;--r:14px}
+:root[data-pal=kesar]{--acc:#A1450E;--tint:#FBEEE3}
+:root[data-pal=shyam]{--acc:#263F7A;--tint:#EAEEF8}
+:root[data-theme=dark]{color-scheme:dark;
+--page:#0B0908;--paper:#15110F;--soft:#1E1916;--card:#211C19;--ink:#F1EBE3;--ink2:#B9AEA2;--ink3:#8C8277;
+--line:#2F2824;--line2:#4A403A;--gold:#D7B262;--acc:#F0A0AB;--acc-ink:#2A0D12;--tint:#371C21}
+:root[data-theme=dark][data-pal=kesar]{--acc:#F3A56C;--acc-ink:#2B1405;--tint:#3A2516}
+:root[data-theme=dark][data-pal=shyam]{--acc:#A9BDF0;--acc-ink:#0D1530;--tint:#1D2742}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 var(--f-ui);overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+input{font:inherit;font-size:16px;color:var(--ink)}
+/* app shell: the screen is the app; on wide screens a centred column */
+.scr{position:relative;width:100%;max-width:480px;margin:0 auto;height:100vh;height:100dvh;overflow:hidden;background:var(--paper);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+@media(min-width:481px){.scr{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative;overscroll-behavior:contain}
+.view::-webkit-scrollbar{display:none}
+#foot{flex:none}
+/* type styles */
+.t-title{font:700 26px/1.15 var(--f-ui);margin:0}
+.t-h{font:600 18px/1.3 var(--f-ui);margin:0}
+.t-label{font:500 13px/1.3 var(--f-ui);color:var(--ink2)}
+.t-shlok{font:400 calc(var(--fs)*20px)/1.95 var(--f-shlok);color:var(--ink)}
+.t-mean{font:400 calc(var(--fs)*16.5px)/1.85 var(--f-read);color:var(--ink)}
+.t-read{font:400 calc(var(--fs)*16.5px)/1.9 var(--f-read);color:var(--ink)}
+.t-orig{font:400 calc(var(--fs)*15px)/1.8 var(--f-shlok);color:var(--ink2)}
+.num{font:600 13px/1 var(--f-ui);color:var(--gold);letter-spacing:.02em}
+/* bars */
+.top{background:var(--paper);background:color-mix(in srgb,var(--paper) 94%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;gap:6px;padding:6px 10px 8px;border-bottom:1px solid var(--line)}
+.stick{position:sticky;top:0;z-index:5}
+.top .tt{flex:1;text-align:center;font:600 16px/1.2 var(--f-ui)}
+.top .tt small{display:block;font:500 12.5px/1.3 var(--f-ui);color:var(--ink2)}
+.ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--ink)}
+.ib:hover{background:var(--soft)}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib.on svg{fill:var(--acc);stroke:var(--acc)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--ink3);min-height:50px;justify-content:center;font-weight:500}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--acc)}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:12px;font-weight:600;font-size:15px;background:var(--acc);color:var(--acc-ink);white-space:nowrap}
+.btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn.sec{background:transparent;color:var(--acc);border:1px solid var(--line2)}
+.btn.ghost{background:transparent;color:var(--acc);padding:0 6px;min-height:40px}
+.btn.wide{width:100%}
+.seg{display:flex;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{flex:1;min-height:38px;border-radius:9px;font-size:14.5px;font-weight:500;color:var(--ink2);padding:0 10px}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(40,20,10,.12),0 0 0 1px var(--line)}
+.dd{position:relative}
+.ddb{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:6px 12px;border:1px solid var(--line2);border-radius:12px;background:var(--card);text-align:left}
+.ddb:hover{border-color:var(--acc)}
+.ddb .lbl{flex:1;font-weight:600;font-size:15px;line-height:1.25}
+.ddb .lbl small{display:block;font-weight:400;font-size:12.5px;color:var(--ink2)}
+.ddb .car{width:18px;height:18px;fill:none;stroke:var(--ink2);stroke-width:2;transition:transform .15s}
+.dd.open .car{transform:rotate(180deg)}
+.ddm{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line2);border-radius:14px;box-shadow:0 18px 40px -16px rgba(40,20,10,.35);padding:6px;z-index:12;max-height:min(420px,60vh);overflow-y:auto}
+.ddm .grp{font:500 12.5px/1 var(--f-ui);color:var(--ink3);padding:10px 10px 6px}
+.ddm button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;min-height:46px}
+.ddm button:hover,.ddm button:focus-visible{background:var(--soft)}
+.ddm button[aria-selected=true]{background:var(--tint)}
+.ddm button .nm{flex:1;font-size:15px;line-height:1.25}
+.ddm button .nm small{display:block;color:var(--ink2);font-size:12.5px}
+.ddm .tick{width:18px;height:18px;fill:none;stroke:var(--acc);stroke-width:2.4;visibility:hidden;flex:none}
+.ddm button[aria-selected=true] .tick{visibility:visible}
+.mono{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--tint);color:var(--acc);font:600 14px/1 var(--f-ui);border:1px solid var(--line2)}
+.mono.all{background:var(--acc);color:var(--acc-ink)}
+.sw{width:48px;height:28px;border-radius:99px;background:var(--line2);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}
+.sw[aria-checked=true]{background:var(--acc)}.sw[aria-checked=true]::after{left:23px}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:500;background:var(--tint);color:var(--acc);white-space:nowrap}
+.chip.n{background:var(--soft);color:var(--ink2);border:1px solid var(--line)}
+.field{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:12px;background:var(--card);padding:0 12px;min-height:48px}
+.field:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
+.field input{flex:1;border:0;background:none;outline:none;min-height:46px}
+.field svg{width:20px;height:20px;fill:none;stroke:var(--ink3);stroke-width:2}
+input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.rule{display:flex;align-items:center;gap:10px;color:var(--gold);margin:6px 0}
+.rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6}
+.rule svg{width:14px;height:14px;fill:currentColor}
+/* screens */
+.pad{padding:12px 18px 28px}
+.home-h{padding:12px 20px 4px;display:flex;align-items:center;justify-content:space-between}
+.home-h .t-title{font-size:28px}
+.sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
+.cont{display:block;width:100%;text-align:left;padding:16px;margin-top:10px}
+.cont .t-shlok{font-size:17px;line-height:1.7;margin:6px 0 10px}
+.bar{height:4px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.today{padding:20px 18px 16px;background:var(--soft);border:1px solid var(--line);border-radius:18px;text-align:center}
+.today .t-mean{font-size:15.5px;color:var(--ink2);text-align:left;margin-top:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);min-height:56px}
+.row:last-child{border-bottom:0}
+.row .nm{flex:1}
+.row .nm b{display:block;font-weight:600;font-size:16px;line-height:1.3}
+.row .nm small{color:var(--ink2);font-size:13.5px}
+.row .ch{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;flex:none}
+.row.dim{opacity:.55}
+.badge{width:40px;height:40px;border-radius:12px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:15px;flex:none;color:var(--ink)}
+.row .badge.acc{background:var(--tint);color:var(--acc);border-color:transparent}
+.book{display:flex;gap:16px;align-items:center;padding:18px}
+.book .cov{width:64px;height:88px;border-radius:6px 10px 10px 6px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font:400 26px/1 var(--f-shlok);box-shadow:inset 6px 0 0 rgba(0,0,0,.18);flex:none}
+.sar{padding:14px 16px 8px;background:var(--soft);border-radius:var(--r);border:1px solid var(--line);margin-bottom:10px}
+.sar .body.clip{max-height:12em;overflow:hidden;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
+.sl{display:flex;gap:12px;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line)}
+.sl .n{width:30px;flex:none;font:600 14px/1.9 var(--f-ui);color:var(--gold);text-align:right}
+.sl .x{flex:1}
+.sl .x .a{font:400 16px/1.7 var(--f-shlok);display:block}
+.sl .x .b{font-size:13.5px;color:var(--ink2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* reader */
+.rvt{padding:10px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.rvt .dd{margin-top:8px}
+.vs{padding:22px 22px 20px;border-bottom:1px solid var(--line)}
+.vs .go .btn{min-height:40px}
+.vs .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+.vs .sp{font:500 14px/1.4 var(--f-read);color:var(--acc);text-align:center;margin-bottom:4px}
+.sk{text-align:center}
+.sk span{display:block}
+.vs .mn{margin-top:12px}
+.pair{margin-bottom:12px;padding-left:12px;border-left:2px solid var(--line2)}
+.pair .t-shlok{display:block;line-height:1.7;margin-bottom:2px}
+.pair .t-mean{display:block;color:var(--ink2);font-size:calc(var(--fs)*15.5px)}
+.vs .go{margin-top:12px;display:flex;justify-content:flex-end}
+.vs.cur{background:linear-gradient(var(--tint),transparent 60%)}
+.shk{margin:14px 16px 4px;padding:16px 16px 14px;background:var(--soft);border:1px solid var(--line);border-radius:18px}
+.shk .t-shlok{font-size:calc(var(--fs)*17.5px);line-height:1.8}
+.shk .t-mean{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:calc(var(--fs)*15.5px)}
+.shk .hd{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.tc{padding:6px 16px 0}
+.tc .seg{margin-top:10px}
+.tc .seg button{min-height:36px;font-size:14px}
+.mt{font-size:12.5px;color:var(--ink3);margin:8px 2px 0;display:flex;gap:6px;align-items:flex-start;line-height:1.45}
+.mt svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;flex:none;margin-top:2px}
+.vs-note{margin:10px 22px 0}
+.gh{display:flex;align-items:center;gap:10px;margin:24px 20px 4px;font:600 14px/1.3 var(--f-ui);color:var(--ink2)}
+.gh::after{content:"";flex:1;height:1px;background:var(--line)}
+.vc{margin:10px 16px;padding:16px 16px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.vc>header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.vc>header .nm{flex:1}
+.vc>header b{display:block;font:600 16px/1.3 var(--f-ui)}
+.vc>header small{display:block;font-size:13px;color:var(--ink2);line-height:1.35}
+.rg{font-size:13px;color:var(--ink2);background:var(--soft);border-radius:8px;padding:4px 10px;margin:0 0 10px;display:inline-block}
+.vc .body p{margin:0 0 14px}
+.vc .body .pr,.pairs .pr{margin:0 0 16px;padding-left:12px;border-left:2px solid var(--line2)}
+.vc .body .pr .o,.pairs .pr .o{margin:0 0 3px;color:var(--acc)}
+.vc .body .pr .h,.pairs .pr p{margin:0}
+.vc .body p.qv{text-align:center;font-style:italic;color:var(--ink2);margin:0 8px 14px}
+.vc .body.clip{max-height:15.5em;overflow:hidden;-webkit-mask:linear-gradient(#000 60%,transparent);mask:linear-gradient(#000 60%,transparent)}
+.vc .ft,.sar .ft{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
+.vc .ft small{color:var(--ink3);font-size:12.5px}
+.vc blockquote{margin:0 0 14px;padding:2px 0 2px 14px;border-left:2px solid var(--gold)}
+.sub{font:600 13.5px/1.3 var(--f-ui);color:var(--gold);margin:4px 0 8px}
+.yt{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;text-decoration:none;color:var(--acc);border:1px solid var(--line2);border-radius:10px;padding:6px 12px;margin:0 6px 10px 0;min-height:40px}
+.yt svg{width:16px;height:16px;fill:currentColor}
+.nxt{margin:6px 16px 0}
+.empty{margin:20px 18px;padding:22px 18px;border:1px dashed var(--line2);border-radius:18px;text-align:center}
+.empty p{color:var(--ink2);margin:6px 0 14px;font-size:15px;overflow-wrap:anywhere}
+.empty .jl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.rbar{display:flex;align-items:center;justify-content:space-between;gap:6px;border-top:1px solid var(--line);background:var(--paper);padding:6px 10px calc(8px + env(safe-area-inset-bottom))}
+.rbar .pk{flex:1;min-height:44px;border:1px solid var(--line2);border-radius:12px;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:6px}
+.rbar .pk svg{width:16px;height:16px;fill:none;stroke:var(--ink2);stroke-width:2}
+.rbar .ib[disabled]{opacity:.3}
+mark{background:var(--tint);color:inherit;border-radius:3px;padding:0 1px;box-shadow:inset 0 -2px 0 var(--gold)}
+/* sheet */
+.scrim{position:absolute;inset:0;background:rgba(20,10,5,.42);z-index:30;display:flex;align-items:flex-end}
+.sheet{background:var(--paper);width:100%;border-radius:24px 24px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));max-height:84%;overflow-y:auto}
+.sheet:focus{outline:none}
+.sheet .grab{width:40px;height:5px;border-radius:9px;background:var(--line2);margin:0 auto 12px}
+.sheet h3{margin:0 0 14px;font:600 19px/1.3 var(--f-ui)}
+.set{padding:14px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border-bottom:0}
+.set .lb{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.set .lb b{font-weight:600;font-size:15.5px}
+.set .lb small{display:block;color:var(--ink2);font-size:13px;font-weight:400}
+.pals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pals button{border:1px solid var(--line2);border-radius:12px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:14px;min-height:72px}
+.pals button[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:var(--tint)}
+.pals i{width:26px;height:26px;border-radius:50%;display:block}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.grid button{min-height:44px;border-radius:10px;border:1px solid var(--line);font-weight:500;font-size:15px;position:relative}
+.grid button.has::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.grid button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.toast{position:absolute;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;width:max-content;max-width:86%;text-align:center}
+.res{display:block;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}
+.res .t-label{display:block;margin-bottom:2px}
+.res span.q{font:400 15px/1.7 var(--f-read);display:block}
+.wel{display:flex;flex-direction:column;min-height:100%;padding:18px 22px 26px}
+.wel .art{display:grid;place-items:center;padding:18px 0 8px;color:var(--acc)}
+.wel .art svg{width:84px;height:84px;fill:none;stroke:currentColor;stroke-width:1.1}
+.wel h1{font:700 30px/1.15 var(--f-ui);margin:0 0 6px;text-align:center}
+.wel .lead{color:var(--ink2);text-align:center;margin:0 0 20px;font-size:15.5px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1px solid var(--line2);border-radius:16px;padding:14px;margin-bottom:10px;background:var(--card)}
+.opt[aria-checked=true]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:var(--tint)}
+.opt b{display:block;font-size:16px}
+.opt small{display:block;color:var(--ink2);font-size:13.5px;line-height:1.45;margin-top:2px}
+.opt .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);flex:none;margin-top:3px}
+.opt[aria-checked=true] .rd{border:6px solid var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats .card{padding:14px}
+.stats b{display:block;font:700 26px/1.1 var(--f-ui);color:var(--acc)}
+.stats span{font-size:13.5px;color:var(--ink2)}
+.covd{display:flex;gap:3px;margin-top:5px}.covd i{width:12px;height:4px;border-radius:2px;background:var(--line2)}.covd i.on{background:var(--acc)}
+.prof{padding:18px;text-align:center}
+.prof .mono{width:64px;height:64px;font-size:22px;margin:0 auto 10px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px;margin:0}
+.kv dt{color:var(--ink2)}.kv dd{margin:0;font-weight:500}
+.chs{display:flex;flex-wrap:wrap;gap:8px}
+.chs .btn{min-height:40px;padding:0 12px}
+.note{margin:10px 16px 0;padding:12px 14px;border-radius:14px;background:var(--tint);font:400 15px/1.7 var(--f-read);white-space:pre-wrap}
+.note .t-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;white-space:normal}
+textarea{width:100%;min-height:140px;border:1px solid var(--line2);border-radius:12px;padding:12px;background:var(--card);font:400 16px/1.7 var(--f-read);color:var(--ink);resize:vertical}
+textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--tint)}
+.lrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.lrow .pl{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--acc);display:grid;place-items:center;flex:none}
+.lrow .pl svg{width:18px;height:18px;fill:currentColor}
+.lrow .nm{flex:1}.lrow .nm b{display:block;font-size:15.5px}.lrow .nm small{color:var(--ink2);font-size:13px}
+.lrow .ch{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;flex:none}
+.tl{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tl a{font-weight:600;text-decoration:none;min-width:64px}
+.cpy{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink2);min-height:32px;padding:0 6px;border-radius:8px}
+.cpy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
+.foot-note{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center;line-height:1.5}
+.spin{margin:60px auto;text-align:center;color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+/* installed web app: offline-copy progress and the iPhone "Add to Home Screen" hint */
+.offl{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;background:var(--ink);color:var(--paper);font:500 13px/1.3 var(--f-ui);padding:8px 14px 10px;border-radius:12px;width:min(92vw,360px);box-shadow:0 6px 20px rgba(0,0,0,.18)}
+.offl i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.25);margin-top:6px;overflow:hidden}
+.offl i b{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.a2hs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;width:min(92vw,400px);background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:14px;padding:12px 40px 12px 14px;font:400 14px/1.45 var(--f-ui);box-shadow:0 8px 24px rgba(0,0,0,.16)}
+.a2hs.up{bottom:auto;top:calc(env(safe-area-inset-top) + 10px)}.a2hs b{font-weight:600}.a2hs button{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;background:none;color:var(--ink3);font-size:20px;line-height:1;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="scr" id="scr">
+  <div class="view" id="view"><div class="spin">लोड हो रहा है…</div></div>
+  <div id="foot"></div>
+</div>
+<script>
+'use strict';
+(()=>{
+/* ---------- constants ---------- */
+const LS='ss-app-v1';
+const MONO={sridhara:'श्री',viraraghava:'वी',vijayadhvaja:'ध्व',vallabha:'व',sanatana:'स',jiva:'जी','jiva-bks':'जी','jiva-vt':'जी',vct:'वि',harisuri:'ह',bbt:'प्र','rgs-lecture':'रा'};
+const LANG={sa:'संस्कृत',en:'अंग्रेज़ी',hi:'हिन्दी (प्रवचन)'};
+const GN={a:'आचार्यों की टीकाएँ',p:'श्रील प्रभुपाद',l:'प्रवचन'};
+const LV={new:{t:'नया साधक',d:'सरल हिन्दी से शुरू। पहले श्रील प्रभुपाद और प्रवचन, फिर आचार्य।',orig:false,lay:'block'},
+ reg:{t:'नियमित पाठक',d:'श्लोक की हर पंक्ति के साथ अर्थ। सभी आचार्यों की टीका हिन्दी में।',orig:false,lay:'line'},
+ adv:{t:'अध्येता',d:'आचार्यों के मूल संस्कृत वाक्य, हर वाक्य के नीचे हिन्दी।',orig:true,lay:'line'}};
+const GO={new:['p','l','a'],reg:['a','p','l'],adv:['a','p','l']};
+const MACHINE='सारा हिन्दी मशीन से बना है, अभी जाँचा नहीं गया।';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={
+ back:'<path d="M15 5l-7 7 7 7"/>',aa:'<path d="M3 19 8.5 5h1L15 19M5 14h8"/><path d="M15.5 13.5c.6-1.3 1.8-2 3.2-2 1.9 0 3 1.1 3 3V19M21.7 15.6c-3.9-.2-6 .6-6 2.1 0 1 .8 1.6 2 1.6 2.1 0 4-1.4 4-3.7"/>',
+ book:'<path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5c0-.8-.7-1.5-1.5-1.5H13v16h5.5c.8 0 1.5-.7 1.5-1.5z"/>',
+ home:'<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+ mark:'<path d="M6 4h12v17l-6-4-6 4z"/>',
+ next:'<path d="M9 5l7 7-7 7"/>',prev:'<path d="M15 5l-7 7 7 7"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',tick:'<path d="m5 12 5 5 9-10"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+ play:'<path d="M8 5v14l11-7z"/>',people:'<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.3c2.3.2 4.1 1.8 4.6 4.7"/>',user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',lotus:'<path d="M12 3c2 2.5 2.5 5.5 0 9-2.5-3.5-2-6.5 0-9zM12 12c-3-1-6-.5-8 1.5 3 2.5 6 2 8-1.5zm0 0c3-1 6-.5 8 1.5-3 2.5-6 2-8-1.5z"/>'
+};
+const ic=(n,c='')=>`<svg viewBox="0 0 24 24" class="${c}" aria-hidden="true">${I[n]}</svg>`;
+const n2=x=>Number(x).toLocaleString('en-IN');
+const tk=n=>n+(n===1?' टीका':' टीकाएँ');
+/* keep a danda or a verse number with the word before it (no lone ॥ १ ॥ on a new line) */
+const nb=s=>s.replace(/\s+(?=[।॥])/g,'\u00A0').replace(/॥\s+([०-९\d]+)\s+॥/g,'॥\u2060\u00A0\u2060$1\u00A0॥'); // U+2060: a danda allows a break after it even before NBSP
+
+/* ---------- state ---------- */
+const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>dstr(new Date());
+const dayAgo=k=>{const d=new Date();d.setDate(d.getDate()-k);return dstr(d)};
+let S={r:'home',p:{},hist:[],n:1,view:'path',voice:'all',open:{},q:'',qs:'ch',
+  fs:1,pal:'kumkum',theme:'auto',orig:false,lay:'line',lvl:'reg',saved:[],notes:{},read:{},days:[],last:null,snip:{}};
+const KEEP=['fs','pal','theme','orig','lay','lvl','saved','notes','read','days','last','snip'];
+let first=true;
+try{const raw=localStorage.getItem(LS);if(raw){first=false;const o=JSON.parse(raw);for(const k of KEEP)if(k in o)S[k]=o[k]}}catch(e){console.error('settings could not be read',e)}
+const save=()=>{try{const o={};for(const k of KEEP)o[k]=S[k];localStorage.setItem(LS,JSON.stringify(o))}catch(e){console.error('settings could not be saved',e)}};
+const root=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function applyLook(){
+  root.style.setProperty('--fs',S.fs);
+  if(S.pal==='kumkum')root.removeAttribute('data-pal');else root.dataset.pal=S.pal;
+  const dark=S.theme==='dark'||(S.theme==='auto'&&mq&&mq.matches);
+  root.dataset.theme=dark?'dark':'light';
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=dark?'#15110F':'#FFFDF9';
+}
+applyLook();
+if(mq){const f=()=>{if(S.theme==='auto')applyLook()};mq.addEventListener?mq.addEventListener('change',f):mq.addListener(f)}
+
+const scr=document.getElementById('scr'),view=document.getElementById('view'),foot=document.getElementById('foot');
+
+/* ---------- data ---------- */
+let IX=null, IXERR=null;
+const LAYER={}, CH=new Map(), PEND={}, ERR={};
+let NAV=0, SHL=null, SHLERR=null, SHLPEND=false;
+const getJSON=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url+': HTTP '+r.status);return r.json()});
+const ckey=(c,ch)=>c+'.'+ch;
+const vk=(c,ch,n)=>c+'.'+ch+'.'+n;
+const chInfo=(c,ch)=>IX.chapters.find(x=>x.c===c&&x.ch===ch);
+const rng=r=>{const [a,b]=String(r).split('-').map(Number);return [a,b||a]};
+function bootIndex(){
+  IXERR=null;
+  getJSON('data/index.json').then(ix=>{
+    if(!ix||!Array.isArray(ix.chapters)||!ix.chapters.length||!Array.isArray(ix.layers))throw new Error('data/index.json: no chapters');
+    IX=ix;for(const l of ix.layers)LAYER[l.id]=l;
+    console.info('index loaded:',ix.chapters.length,'chapters,',ix.totals.verses,'verses');
+    render();
+  }).catch(e=>{console.error(e);IXERR=String(e.message||e);render()});
+}
+function prep(d){
+  if(!d||!Array.isArray(d.v)||!d.v.length||!d.L)throw new Error('chapter '+ckey(d&&d.c,d&&d.ch)+' is malformed');
+  for(const v of d.v)for(const x of v.l)x[0]=nb(x[0]);
+  for(const L of Object.values(d.L))for(const a of [L.in,L.cl,...L.u.map(u=>u.s)])if(a)for(const x of a)if(x[0])x[0]=nb(x[0]);
+  d.at={};
+  for(const [lid,L] of Object.entries(d.L)){const at=[];for(const u of L.u){const [a,b]=rng(u.r);u.a=a;u.b=b;for(let n=a;n<=b;n++)(at[n]=at[n]||[]).push(u)}d.at[lid]=at}
+  d.voices=[];
+  for(const l of IX.layers){
+    if(!(l.id in d.L))continue;
+    if(l.id==='bbt-translation'||l.id==='bbt-purport'){if(!d.voices.some(v=>v.id==='bbt'))d.voices.push(mkVoice('bbt'));continue}
+    d.voices.push(mkVoice(l.id));
+  }
+}
+function mkVoice(id){
+  if(id==='bbt'){const l=LAYER['bbt-translation']||LAYER['bbt-purport'];return {id,g:'p',m:MONO.bbt,nm:l.person.replace(/\s*\(BBT\)\s*/,''),wk:'अनुवाद और तात्पर्य (BBT)',sc:'मूल अंग्रेज़ी से',lids:['bbt-translation','bbt-purport']}}
+  const l=LAYER[id];if(!l)throw new Error('unknown layer '+id);
+  return {id,g:l.kind==='lecture'?'l':'a',m:MONO[id]||l.person.replace(/^(परम पूज्य |श्रील |श्री )+/,'').slice(0,1),nm:l.person,wk:l.work,sc:l.school||(l.kind==='lecture'?'मूल हिन्दी प्रवचन':''),lids:[id]};
+}
+/* chapter cache: a few chapters in memory; a late fetch only re-renders the screen that still needs it */
+function getCh(c,ch){
+  const k=ckey(c,ch),d=CH.get(k);
+  if(d){CH.delete(k);CH.set(k,d);return d}
+  if(!PEND[k]&&!ERR[k]){
+    PEND[k]=getJSON('data/'+k+'.json').then(d=>{prep(d);CH.set(k,d);while(CH.size>5)CH.delete(CH.keys().next().value)})
+      .catch(e=>{console.error('chapter load failed',k,e);ERR[k]=String(e.message||e)})
+      .finally(()=>{delete PEND[k];if(wants(k)){const y=view.scrollTop;render();if(S.r==='read')afterRead();else if(S.r!=='chapter')view.scrollTop=y}});
+  }
+  return null;
+}
+function wants(k){
+  if((S.r==='read'||S.r==='chapter')&&ckey(S.p.c,S.p.ch)===k)return true;
+  if(S.r==='home'&&todayPick()&&ckey(todayPick().c,todayPick().ch)===k)return true;
+  if(S.r==='search'&&S.qs==='ch'&&S.last&&ckey(S.last.c,S.last.ch)===k)return true;
+  return false;
+}
+const us=(d,lid,n)=>(d.at[lid]&&d.at[lid][n])||[];
+const ln=a=>a.reduce((s,u)=>s+u.s.reduce((t,x)=>t+x[1].length,0),0);
+function voicesFor(d,n){
+  const o=GO[S.lvl]||GO.reg;
+  return d.voices.slice().sort((x,y)=>o.indexOf(x.g)-o.indexOf(y.g)).map(v=>{
+    if(v.id==='bbt'){const t=us(d,'bbt-translation',n),p=us(d,'bbt-purport',n);return (t.length||p.length)?{...v,t,p,len:ln(t)+ln(p)}:null}
+    const u=us(d,v.id,n);return u.length?{...v,u,len:ln(u)}:null}).filter(Boolean);
+}
+const nVoices=L=>L.filter(id=>id!=='bbt-translation'&&id!=='bbt-purport').length+(L.some(id=>id.startsWith('bbt-'))?1:0);
+const mins=c=>Math.max(1,Math.round(c/1100));
+const stripNo=s=>s.replace(/\s*॥\s*[०-९\d]+\s*॥\s*$/,' ॥');
+const stripTag=s=>s.replace(/^\((अध्याय-सार|अध्याय-प्रवेश)\)\s*/,'');
+function persons(){return IX.persons.map(P=>{
+  const isB=P.layers.every(l=>l.startsWith('bbt-')),l0=LAYER[P.layers[0]];
+  const id=isB?'bbt':P.layers[0];
+  return {id,layers:P.layers,m:MONO[id]||'',nm:isB?P.person.replace(/\s*\(BBT\)\s*/,''):P.person,
+    wk:isB?'अनुवाद और तात्पर्य (BBT)':P.layers.map(l=>LAYER[l].work).join(', '),sc:l0.school||'',
+    lang:LANG[l0.orig_lang]||l0.orig_lang,sh:P.verses,ch:P.chapters,sar:P.intro,lecture:l0.kind==='lecture'}})}
+
+/* ---------- user progress ---------- */
+function markRead(c,ch,n,line){
+  const k=ckey(c,ch);let changed=false;
+  const a=S.read[k]||(S.read[k]=[]);if(!a.includes(n)){a.push(n);changed=true}
+  const d=today();if(!S.days.includes(d)){S.days.push(d);if(S.days.length>400)S.days.splice(0,S.days.length-400);changed=true}
+  if(!S.last||S.last.c!==c||S.last.ch!==ch||S.last.n!==n){S.last={c,ch,n,t:line||''};changed=true}
+  if(changed)save();
+}
+function streak(){const set=new Set(S.days);let i=set.has(today())?0:1,k=0;while(set.has(dayAgo(i))){k++;i++}return k}
+const readCount=()=>Object.values(S.read).reduce((a,x)=>a+x.length,0);
+const fmt=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const ytUrl=(id,s)=>`https://www.youtube.com/watch?v=${encodeURIComponent(id)}&t=${s}s`;
+function todayPick(){
+  if(!IX)return null;
+  const day=Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5);
+  let i=(day*7919)%IX.totals.verses;
+  for(const x of IX.chapters){if(i<x.vc)return {c:x.c,ch:x.ch,n:i+1};i-=x.vc}
+  return null;
+}
+function copyText(txt){
+  const ok=()=>toast('श्लोक और अर्थ कॉपी हो गए'),bad=()=>toast('कॉपी नहीं हो सका');
+  const fallback=()=>{try{const t=document.createElement('textarea');t.value=txt;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();const r=document.execCommand('copy');t.remove();r?ok():bad()}catch(e){console.error(e);bad()}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,fallback);else fallback();
+}
+function toast(t){scr.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.textContent=t;scr.appendChild(d);setTimeout(()=>d.remove(),2400)}
+
+/* ---------- navigation (own stack; window.ssBack for the Android back button) ---------- */
+function go(r,p={},push=true,then){if(push&&S.r&&S.r!=='welcome')S.hist.push({r:S.r,p:S.p,n:S.n,view:S.view});if(then)then();S.r=r;S.p=p;NAV++;closeSheet();render();view.scrollTop=0;if(r==='read')afterRead();guardHist()}
+function back(){
+  const b=S.hist.pop();NAV++;
+  if(b){S.r=b.r;S.p=b.p;if(b.r==='read'){S.n=b.n;S.view=b.view}render();view.scrollTop=0;if(S.r==='read')afterRead()}
+  else{S.r='home';S.p={};render();view.scrollTop=0}
+}
+function closeDD(){const dd=document.getElementById('dd');if(dd&&dd.classList.contains('open')){dd.classList.remove('open');dd.querySelector('.ddm')?.remove();dd.querySelector('.ddb')?.setAttribute('aria-expanded','false');return true}return false}
+window.ssBack=()=>{
+  if(closeDD())return true;
+  if(scr.querySelector('.scrim')){closeSheet();return true}
+  if(S.r==='home'||S.r==='welcome')return false;
+  back();return true;
+};
+
+/* ---------- small views ---------- */
+const top=(t,sub='',right='')=>`<div class="top stick"><button class="ib" data-a="back" aria-label="वापस">${ic('back')}</button><div class="tt">${t}${sub?`<small>${sub}</small>`:''}</div>${right||'<span class="ib"></span>'}</div>`;
+const loading=(t='')=>t+`<div class="spin">लोड हो रहा है…</div>`;
+const errBox=(msg,k)=>`<div class="empty"><b>डेटा लोड नहीं हो सका</b><p>${esc(msg)}</p><button class="btn" data-a="retry" data-k="${esc(k)}">फिर कोशिश करें</button></div>`;
+function pairsHTML(segs){return `<div class="pairs">${segs.map(x=>S.orig&&x[0]?`<div class="pr"><p class="o t-orig">${esc(stripTag(x[0]))}</p><p class="t-read" style="font-size:15.5px">${esc(stripTag(x[1]))}</p></div>`:`<p class="t-read" style="font-size:15.5px;margin:0 0 10px">${esc(stripTag(x[1]))}</p>`).join('')}</div>`}
+const verseRow=(c,ch,v,act,extra='')=>`<button class="sl" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${v.n}" data-v="${act}"><span class="n">${(S.read[ckey(c,ch)]||[]).includes(v.n)?'✓ ':''}${v.n}</span><span class="x"><span class="a">${esc(v.l[0][0])}</span><span class="b">${esc(v.l[0][1])}</span></span>${extra}</button>`;
+
+/* ---------- screens ---------- */
+function home(){
+  const L=S.last, li=L&&chInfo(L.c,L.ch);
+  let cont;
+  if(L&&li){const done=(S.read[ckey(L.c,L.ch)]||[]).length,pr=Math.round(done/li.vc*100);
+    cont=`<button class="card cont" data-a="open" data-c="${L.c}" data-ch="${L.ch}" data-n="${L.n}" data-v="path">
+     <div class="t-label">पढ़ना जारी रखें · स्कन्ध ${L.c}, अध्याय ${L.ch}</div>
+     ${L.t?`<div class="t-shlok">${esc(L.t)}</div>`:''}
+     <div class="bar"><i style="width:${pr}%"></i></div>
+     <div style="display:flex;justify-content:space-between;margin-top:8px" class="t-label"><span>श्लोक ${L.n} · ${done} / ${li.vc} पढ़े</span><span>${streak()} दिन लगातार</span></div></button>`}
+  else cont=`<button class="card cont" data-a="tab" data-r="lib"><div class="t-label">पढ़ना शुरू करें</div><div class="t-h" style="margin-top:4px">स्कन्ध और अध्याय चुनें</div><div class="t-label" style="margin-top:6px">${IX.totals.chapters} अध्याय तैयार हैं</div></button>`;
+  const tp=todayPick();let td='';
+  if(tp){const d=getCh(tp.c,tp.ch),k=ckey(tp.c,tp.ch);
+    if(d){const v=d.v[tp.n-1],nv=voicesFor(d,tp.n).length;
+      td=`<div class="today"><div class="t-shlok" style="font-size:18px;line-height:1.85">${v.l.map(x=>esc(stripNo(x[0]))).join('<br>')}</div>
+      <div class="rule">${ic('lotus')}</div><div class="t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div>
+      <div style="display:flex;gap:8px;margin-top:14px">${nv?`<button class="btn" style="flex:1" data-a="open" data-c="${tp.c}" data-ch="${tp.ch}" data-n="${tp.n}" data-v="tika">${tk(nv)} पढ़ें</button>`:''}<button class="btn sec" ${nv?'':'style="flex:1"'} data-a="open" data-c="${tp.c}" data-ch="${tp.ch}" data-n="${tp.n}" data-v="path">अर्थ</button></div></div>`}
+    else td=ERR[k]?errBox(ERR[k],k):`<div class="today"><div class="t-label">लोड हो रहा है…</div></div>`}
+  const P=persons().filter(a=>a.sh>=300);
+  return `<div class="home-h"><div><div class="t-label">श्रीमद्भागवत</div><h1 class="t-title">शास्त्र सिन्धु</h1></div><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div>
+  <div class="pad">${cont}
+   ${tp?`<div class="sec-t"><h2 class="t-h">आज का श्लोक</h2><span class="num">${tp.c}.${tp.ch}.${tp.n}</span></div>${td}`:''}
+   <div class="sec-t"><h2 class="t-h">आचार्य</h2><button class="btn ghost" data-a="tab" data-r="ach">सब देखें</button></div>
+   <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px">${P.map(a=>`<button data-a="go" data-r="acharya" data-id="${a.id}" style="flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;line-height:1.3;text-align:center"><span class="mono" style="width:48px;height:48px;font-size:16px">${a.m}</span>${esc(a.nm.replace(/^(परम पूज्य |श्रील |श्री )+/,''))}</button>`).join('')}</div>
+   <div class="sec-t"><h2 class="t-h">ग्रन्थ</h2><button class="btn ghost" data-a="tab" data-r="lib">सब देखें</button></div>
+   <button class="card book" style="width:100%;text-align:left" data-a="tab" data-r="lib"><span class="cov">भा</span><span><b style="font-size:17px;display:block">श्रीमद्भागवत महापुराण</b><span class="t-label">${IX.totals.chapters} अध्याय · ${n2(IX.totals.verses)} श्लोक · ${persons().filter(p=>!p.lecture&&p.id!=='bbt').length} आचार्य, प्रभुपाद और प्रवचन</span></span></button>
+   <p class="foot-note">${MACHINE}</p>
+  </div>`;
+}
+function lib(){
+  const by={};IX.chapters.forEach(x=>{(by[x.c]=by[x.c]||{ch:0,n:0});by[x.c].ch++;by[x.c].n+=x.vc});
+  const rows=[...Array(12)].map((_,i)=>{const c=i+1,b=by[c];
+    return `<button class="row${b?'':' dim'}" data-a="${b?'go':'none'}" data-r="canto" data-c="${c}" ${b?'':'aria-disabled="true"'}><span class="badge${b?' acc':''}">${c}</span><span class="nm"><b>स्कन्ध ${c}</b><small>${esc(IX.cantos[c]||'')} स्कन्ध · ${b?`${b.ch} अध्याय · ${n2(b.n)} श्लोक`:'अभी उपलब्ध नहीं'}</small></span>${b?ic('next','ch'):''}</button>`}).join('');
+  return `<div class="home-h"><h1 class="t-title">ग्रन्थ</h1></div>
+  <div class="pad"><div class="card book"><span class="cov">भा</span><span><b style="font-size:17px;display:block">श्रीमद्भागवत महापुराण</b><span class="t-label">${IX.totals.chapters} अध्याय तैयार · ${n2(IX.totals.verses)} श्लोक</span></span></div>
+  <div class="sec-t"><h2 class="t-h">स्कन्ध</h2></div>${rows}</div>`;
+}
+function canto(){
+  const c=S.p.c, list=IX.chapters.filter(x=>x.c===c), mx=Math.max(...IX.chapters.map(x=>nVoices(x.L)));
+  return top(`स्कन्ध ${c}`,'श्रीमद्भागवत')+`<div class="pad"><div class="mt" style="margin:0 0 6px">${ic('info')}हर अध्याय के नीचे की रेखा: उस अध्याय में कितनी टीकाएँ हैं</div>${list.map(x=>{const k=nVoices(x.L),done=(S.read[ckey(c,x.ch)]||[]).length;
+    return `<button class="row" data-a="go" data-r="chapter" data-c="${c}" data-ch="${x.ch}"><span class="badge acc">${x.ch}</span><span class="nm"><b>अध्याय ${x.ch}</b><small>${x.vc} श्लोक · ${tk(k)}${x.lec?' · प्रवचन':''}${done?` · ${done} पढ़े`:''}</small><span class="covd" aria-hidden="true">${[...Array(mx)].map((_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span></span>${x.rd?'<span class="chip n">पुराना मसौदा</span>':''}${ic('next','ch')}</button>`}).join('')}</div>`;
+}
+function lectures(d){
+  const L=d.L['rgs-lecture'];if(!L||!L.media)return [];
+  const by={};for(const u of L.u)for(const [p,s] of (u.m||[]))(by[p]=by[p]||[]).push([u.r,s]);
+  return Object.keys(L.media).sort((a,b)=>(+a||0)-(+b||0)||a.localeCompare(b)).map(p=>({p,id:L.media[p],l:(by[p]||[]).sort((a,b)=>a[1]-b[1])}));
+}
+function chapter(){
+  const {c,ch}=S.p, info=chInfo(c,ch), k=ckey(c,ch);
+  const t=top(`अध्याय ${ch}`,`स्कन्ध ${c} · ${info?info.vc:''} श्लोक`);
+  const d=getCh(c,ch);
+  if(!d)return t+(ERR[k]?errBox(ERR[k],k):loading());
+  const done=(S.read[k]||[]).length, pr=Math.round(done/d.vc*100);
+  const resume=S.last&&S.last.c===c&&S.last.ch===ch?S.last.n:1;
+  const intros=d.voices.flatMap(v=>v.lids.filter(l=>d.L[l]&&d.L[l].in).map(l=>[l,v]));
+  const lec=lectures(d), rdv=d.v.some(v=>v.rd);
+  return t+`<div class="pad">
+   <div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between" class="t-label"><span>आपकी प्रगति</span><span>${done} / ${d.vc} श्लोक</span></div><div class="bar" style="margin-top:8px"><i style="width:${pr}%"></i></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${resume}" data-v="path">${done?'आगे पढ़ें':'पढ़ना शुरू करें'}</button><button class="btn sec" data-a="open" data-c="${c}" data-ch="${ch}" data-n="1" data-v="path">शुरू से</button></div></div>
+   <div class="mt">${ic('info')}<span>${MACHINE}${rdv?' इस अध्याय के श्लोकों का हिन्दी पुराना शब्दशः मसौदा है; नया अनुवाद बाकी है।':''}</span></div>
+   ${intros.length?`<div class="sec-t"><h2 class="t-h">अध्याय-प्रवेश</h2><span class="t-label">${intros.length===1?'1 टीका से':intros.length+' टीकाओं से'}</span></div>`+intros.map(([l,v])=>{const key='in:'+k+':'+l,open=S.open[key],segs=d.L[l].in,long=segs.reduce((a,x)=>a+x[1].length,0)>420;
+     return `<div class="sar"><div class="t-label" style="margin-bottom:6px">${esc(v.nm)} · ${esc(LAYER[l].work)}</div><div class="body${long&&!open?' clip':''}">${pairsHTML(segs)}</div>${long?`<div class="ft"><span></span><button class="btn ghost" data-a="more" data-k="${esc(key)}" aria-expanded="${!!open}">${open?'कम करें':'पूरा पढ़ें'}</button></div>`:''}</div>`}).join(''):''}
+   ${lec.length?`<div class="sec-t"><h2 class="t-h">प्रवचन</h2><span class="t-label">${lec.length} वीडियो</span></div>`+lec.map(x=>{const ns=x.l.flatMap(y=>rng(y[0]));return `<button class="lrow" style="width:100%;text-align:left" data-a="lec" data-p="${esc(x.p)}"><span class="pl">${ic('play')}</span><span class="nm"><b>प्रवचन ${esc(x.p)}</b><small>${ns.length?`श्लोक ${Math.min(...ns)}–${Math.max(...ns)} · ${x.l.length} जगह`:'पूरा वीडियो'}</small></span>${ic('next','ch')}</button>`}).join(''):''}
+   <div class="sec-t"><h2 class="t-h">श्लोक</h2><span class="t-label">${d.vc}</span></div>
+   ${d.v.map(v=>{const k2=voicesFor(d,v.n).length;return verseRow(c,ch,v,k2?'tika':'path',k2?`<span class="chip" style="align-self:center">${k2}</span>`:'')}).join('')}
+  </div>`;
+}
+function lecSheet(p){
+  const d=CH.get(ckey(S.p.c,S.p.ch));if(!d)return;
+  const x=lectures(d).find(y=>y.p===p);if(!x)return;
+  const who=LAYER['rgs-lecture'].person;
+  sheet(`<h3>प्रवचन ${esc(p)}</h3><div class="t-label" style="margin:-8px 0 8px">${esc(who)} · हर श्लोक पर वीडियो में कहाँ से सुनें</div>
+  <a class="yt" href="${ytUrl(x.id,0)}" target="_blank" rel="noopener">${ic('play')}पूरा वीडियो खोलें</a>
+  ${x.l.map(([r,s])=>{const n=rng(r)[0];return `<div class="tl"><a href="${ytUrl(x.id,s)}" target="_blank" rel="noopener">${fmt(s)}</a><span style="flex:1">श्लोक ${esc(r.replace('-','–'))}</span><button class="btn ghost" data-a="open" data-c="${S.p.c}" data-ch="${S.p.ch}" data-n="${n}" data-v="tika" data-vid="rgs-lecture">पढ़ें</button></div>`}).join('')}
+  <button class="btn wide sec" data-a="close" style="margin-top:14px">बन्द करें</button>`);
+}
+function achList(){
+  const tot=IX.totals.verses;
+  return `<div class="home-h"><h1 class="t-title">आचार्य</h1></div><div class="pad"><div class="mt" style="margin:0 0 4px">${ic('info')}<span>इस ऐप के ${n2(tot)} श्लोकों में किसकी टीका कितने श्लोकों पर है</span></div>
+  ${persons().map(a=>`<button class="row" data-a="go" data-r="acharya" data-id="${a.id}"><span class="mono">${a.m}</span><span class="nm"><b>${esc(a.nm)}</b><small>${esc(a.wk)}${a.sc?' · '+esc(a.sc):''}</small><span class="bar" style="margin-top:6px;display:block"><i style="width:${Math.round(a.sh/tot*100)}%"></i></span></span><span class="t-label" style="text-align:right;min-width:52px">${n2(a.sh)}<br>श्लोक</span></button>`).join('')}</div>`;
+}
+function acharya(){
+  const all=persons(), a=all.find(x=>x.id===S.p.id)||all[0];
+  const chs=IX.chapters.filter(x=>x.L.some(l=>a.layers.includes(l)));
+  return top(esc(a.nm.replace(/^(परम पूज्य |श्रील |श्री )+/,'')),a.lecture?'प्रवचन':'आचार्य')+`<div class="pad"><div class="card prof"><span class="mono">${a.m}</span><div class="t-h">${esc(a.nm)}</div><div class="t-label" style="margin-top:2px">${esc(a.wk)}</div></div>
+  <dl class="kv card" style="padding:14px 16px;margin-top:12px">
+   ${a.sc?`<dt>सम्प्रदाय</dt><dd>${esc(a.sc)}</dd>`:''}
+   <dt>मूल भाषा</dt><dd>${esc(a.lang)}</dd>
+   <dt>हिन्दी</dt><dd>${a.lecture?'प्रवचन का सार, मशीन से (जाँच बाकी)':'भावानुवाद, मशीन से (जाँच बाकी)'}</dd>
+   <dt>उपलब्ध</dt><dd>${n2(a.sh)} श्लोक, ${a.ch} अध्याय</dd>
+   ${a.sar?`<dt>अध्याय-प्रवेश</dt><dd>${a.sar} अध्यायों में</dd>`:''}
+  </dl>
+  <div class="sec-t"><h2 class="t-h">इनकी टीका पढ़ें</h2><span class="t-label">${chs.length} अध्याय</span></div>
+  <div class="chs">${chs.map(x=>{const vid=a.id==='bbt'?'bbt':(a.layers.find(l=>x.L.includes(l)));return `<button class="btn sec" data-a="openv" data-c="${x.c}" data-ch="${x.ch}" data-vid="${vid}">${x.c}.${x.ch}</button>`}).join('')}</div>
+  </div>`;
+}
+function me(){
+  const notes=Object.entries(S.notes).filter(([,v])=>v&&v.trim());
+  const list=S.saved.slice();
+  const row=(key,extra='')=>{const [c,ch,n]=key.split('.').map(Number),s=S.snip[key]||['',''];return `<button class="sl" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${n}" data-v="path"><span class="n" style="width:auto;min-width:30px">${key}</span><span class="x"><span class="a">${esc(s[0])}</span>${extra||`<span class="b">${esc(s[1])}</span>`}</span></button>`};
+  return `<div class="home-h"><h1 class="t-title">मेरा</h1><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div><div class="pad">
+   <div class="stats"><div class="card"><b>${readCount()}</b><span>श्लोक पढ़े</span></div><div class="card"><b>${streak()}</b><span>दिन लगातार</span></div><div class="card"><b>${list.length}</b><span>सहेजे श्लोक</span></div><div class="card"><b>${notes.length}</b><span>मेरे मनन</span></div></div>
+   <button class="card row" style="margin-top:12px;padding:12px 14px" data-a="lvl"><span class="nm"><b>पढ़ने का स्तर: ${LV[S.lvl].t}</b><small>${LV[S.lvl].d}</small></span>${ic('next','ch')}</button>
+   <div class="sec-t"><h2 class="t-h">सहेजे श्लोक</h2></div>
+   ${list.length?list.map(k=>row(k)).join(''):`<div class="empty"><b>अभी कुछ सहेजा नहीं</b><p>पढ़ते समय ऊपर निशान बटन से श्लोक सहेजें।</p></div>`}
+   <div class="sec-t"><h2 class="t-h">मेरे मनन</h2></div>
+   ${notes.length?notes.map(([k,tx])=>row(k,`<span class="b" style="white-space:normal">${esc(tx)}</span>`)).join(''):`<div class="empty"><b>अभी कोई मनन नहीं</b><p>पढ़ते समय कलम बटन से अपने विचार लिखें।</p></div>`}
+   <p class="foot-note">सहेजे श्लोक, मनन और प्रगति केवल इसी फ़ोन पर रहते हैं।</p>
+  </div>`;
+}
+function welcome(){
+  return `<div class="wel"><div class="art">${ic('lotus')}</div><h1>शास्त्र सिन्धु</h1><p class="lead">श्रीमद्भागवत का हर श्लोक, अनेक आचार्यों की टीका के साथ, एक ही जगह।</p>
+   <div class="t-h" style="margin-bottom:10px;font-size:16px">आप किस तरह पढ़ना चाहेंगे?</div>
+   <div role="radiogroup" aria-label="पढ़ने का स्तर">${Object.entries(LV).map(([k,l])=>`<button class="opt" role="radio" aria-checked="${S.lvl===k}" data-a="setlvl" data-k="${k}"><span class="rd"></span><span><b>${l.t}</b><small>${l.d}</small></span></button>`).join('')}</div>
+   <div class="t-label" style="text-align:center;margin:4px 0 14px">इसे बाद में सेटिंग में कभी भी बदल सकते हैं</div>
+   <button class="btn wide" data-a="start" style="margin-top:auto">शुरू करें</button>
+   <p class="foot-note">${MACHINE}</p></div>`;
+}
+function lvlSheet(){
+  sheet(`<h3>पढ़ने का स्तर</h3><div role="radiogroup">${Object.entries(LV).map(([k,l])=>`<button class="opt" role="radio" aria-checked="${S.lvl===k}" data-a="setlvl2" data-k="${k}"><span class="rd"></span><span><b>${l.t}</b><small>${l.d}</small></span></button>`).join('')}</div><button class="btn wide" data-a="close" style="margin-top:6px">हो गया</button>`);
+}
+function setLevel(k){S.lvl=k;S.orig=LV[k].orig;S.lay=LV[k].lay;save()}
+function search(){
+  const hasCh=!!(S.last&&chInfo(S.last.c,S.last.ch));
+  if(!hasCh)S.qs='all';
+  return `<div class="home-h"><h1 class="t-title">खोज</h1></div><div class="pad">
+   <label class="field">${ic('search')}<input id="q" value="${esc(S.q)}" placeholder="शब्द लिखें: भक्ति, नारायण, माया…" aria-label="खोजें" autocomplete="off"></label>
+   <div class="seg" style="margin-top:10px">${hasCh?`<button class="${S.qs==='ch'?'on':''}" data-a="qs" data-k="ch">अध्याय ${S.last.c}.${S.last.ch} में</button>`:''}<button class="${S.qs==='all'?'on':''}" data-a="qs" data-k="all">सभी श्लोकों में</button></div>
+   <div class="mt">${ic('info')}<span>${S.qs==='ch'?'इस अध्याय के श्लोक, अर्थ और सभी टीकाएँ':'सभी अध्यायों के श्लोक (संस्कृत) और उनका हिन्दी अर्थ'}</span></div>
+   <div id="res" style="margin-top:8px"></div></div>`;
+}
+function snip(t,q,re){const i=t.indexOf(q);let a=Math.max(0,i-40);if(a){const s=t.lastIndexOf(' ',a);a=s>0?s+1:0}const e=t.indexOf(' ',i+q.length+60);return (a?'…':'')+esc(t.slice(a,e>0?e:undefined)).replace(re,m=>`<mark>${m}</mark>`)+(e>0?'…':'')}
+function doSearch(){
+  const box=document.getElementById('res');if(!box)return;
+  const q=S.q.trim();
+  if(q.length<2){box.innerHTML='';return}
+  const re=new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),out=[];
+  if(S.qs==='ch'){
+    const {c,ch}=S.last,d=getCh(c,ch),k=ckey(c,ch);
+    if(!d){box.innerHTML=ERR[k]?errBox(ERR[k],k):loading();return}
+    d.v.forEach(v=>{const t=v.l.map(x=>x[1]).join(' ');if(t.includes(q))out.push({c,ch,n:v.n,w:'श्लोक का अर्थ',v:'path',t:snip(t,q,re)})});
+    d.voices.forEach(vo=>vo.lids.forEach(l=>(d.L[l]?d.L[l].u:[]).forEach(u=>{const t=u.s.map(x=>x[1]).join(' ');if(t.includes(q))out.push({c,ch,n:u.a,w:vo.nm+(vo.lids.length>1?'':' · '+vo.wk),v:'tika',vid:vo.id,t:snip(t,q,re)})})));
+  }else{
+    if(!SHL){box.innerHTML=SHLERR?errBox(SHLERR,'shloks'):loading();
+      if(!SHLPEND&&!SHLERR){SHLPEND=true;getJSON('data/shloks.json').then(x=>{SHL=x}).catch(e=>{console.error(e);SHLERR=String(e.message||e)}).finally(()=>{SHLPEND=false;if(S.r==='search')doSearch()})}
+      return}
+    for(const [c,ch,n,sa,hi] of SHL){if(hi.includes(q))out.push({c,ch,n,w:'अर्थ',v:'path',t:snip(hi,q,re)});else if(sa.includes(q))out.push({c,ch,n,w:'श्लोक',v:'path',t:snip(sa,q,re)});if(out.length>=200)break}
+  }
+  box.innerHTML=`<div class="t-label" style="margin:8px 0">${out.length>=200?'200+':out.length} परिणाम${out.length>60?' · पहले 60':''}</div>`+out.slice(0,60).map(o=>`<button class="res" data-a="open" data-c="${o.c}" data-ch="${o.ch}" data-n="${o.n}" data-v="${o.v}" data-vid="${o.vid||''}"><span class="t-label">${o.c}.${o.ch}.${o.n} · ${esc(o.w)}</span><span class="q">${o.t}</span></button>`).join('');
+}
+
+/* ---------- reader ---------- */
+function readHead(d){
+  const {c,ch}=S.p,on=S.saved.includes(vk(c,ch,S.n));
+  return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="वापस">${ic('back')}</button><div class="tt">श्रीमद्भागवत ${c}.${ch}<small>${S.view==='path'?'मूल + अर्थ':'श्लोक '+S.n+' की टीकाएँ'}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="श्लोक सहेजें" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="मनन लिखें">${ic('pen')}</button><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div>
+  <div class="rvt"><div class="seg" role="tablist" aria-label="दृश्य"><button role="tab" aria-selected="${S.view==='path'}" class="${S.view==='path'?'on':''}" data-a="view" data-v="path">मूल + अर्थ</button><button role="tab" aria-selected="${S.view==='tika'}" class="${S.view==='tika'?'on':''}" data-a="view" data-v="tika">टीका</button></div>${S.view==='tika'&&d?ddButton(d):''}</div></div>`;
+}
+function shlokBody(v){
+  if(S.lay==='line')return `<div>${v.l.map(x=>`<div class="pair"><span class="t-shlok">${esc(x[0])}</span><span class="t-mean">${esc(x[1])}</span></div>`).join('')}</div>`;
+  return `<div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div><div class="rule">${ic('lotus')}</div><div class="mn t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div>`;
+}
+function pathView(d){
+  const {c,ch}=S.p;
+  return `<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${MACHINE}</span></div>`+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
+   return `<section class="vs${v.n===S.n?' cur':''}" id="s${v.n}" data-n="${v.n}">
+    <div class="hd"><span class="num">${c}.${ch}.${v.n}</span><span>${v.rd?'<span class="chip n">पुराना मसौदा</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
+    ${v.sp?`<div class="sp">${esc(v.sp)}</div>`:''}
+    ${shlokBody(v)}
+    ${nt?`<div class="note" style="margin:12px 0 0">${esc(nt)}</div>`:''}
+    ${k?`<div class="go"><button class="btn ghost" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${v.n}" data-v="tika">टीकाएँ पढ़ें ${ic('next')}</button></div>`:''}
+   </section>`}).join('')+`<div class="nxt" style="margin:18px 16px 24px">${nextChBtn()}</div>`;
+}
+function nextChBtn(){
+  const i=IX.chapters.findIndex(x=>x.c===S.p.c&&x.ch===S.p.ch),nx=IX.chapters[i+1];
+  return nx?`<button class="btn sec wide" data-a="go" data-r="chapter" data-c="${nx.c}" data-ch="${nx.ch}">अगला अध्याय: ${nx.c}.${nx.ch} ${ic('next')}</button>`:'';
+}
+function paras(segs,sa=true){
+  if(!(S.orig&&sa))return segs.map(x=>`<p>${esc(x[1])}</p>`).join('');
+  return segs.map(x=>x[0]?`<div class="pr"><p class="o t-orig" lang="sa">${esc(x[0])}</p><p class="h">${esc(x[1])}</p></div>`:`<p>${esc(x[1])}</p>`).join('');
+}
+function purportHTML(segs){
+  let h='',cur=null,buf=[];
+  const flush=()=>{if(buf.length)h+=`<p>${esc(buf.join(' '))}</p>`;buf=[]};
+  for(const x of segs){if(x[3]===1){flush();h+=`<p class="qv">${esc(x[1])}</p>`;cur=null;continue}if(x[2]!==cur){flush();cur=x[2]}buf.push(x[1])}
+  flush();return h;
+}
+const rgLabel=(u,many,lec)=>u.a<u.b?`<span class="rg">${lec?'प्रवचन का यह अंश':'यह टीका'} श्लोक ${u.a}–${u.b} पर एक साथ है</span>`:(many?`<span class="rg">श्लोक ${u.a} पर</span>`:'');
+function voiceCard(d,vo,full){
+  const {c,ch}=S.p,key=vk(c,ch,S.n)+':'+vo.id,open=full||S.open[key];
+  let body='',media='';
+  if(vo.id==='bbt'){
+    const many=vo.t.length+vo.p.length>2;
+    body=vo.t.map(u=>`<div class="sub">अनुवाद${u.a<u.b?` (श्लोक ${u.a}–${u.b})`:''}</div><blockquote>${paras(u.s,false)}</blockquote>`).join('')
+      +vo.p.map(u=>`<div class="sub">तात्पर्य${u.a<u.b||many?` (श्लोक ${u.a}${u.a<u.b?'–'+u.b:''})`:''}</div>${purportHTML(u.s)}`).join('');
+  }else{
+    const many=vo.u.length>1, L=d.L[vo.id];
+    body=vo.u.map(u=>rgLabel(u,many,vo.g==='l')+paras(u.s)).join('');
+    if(L.cl&&vo.u.some(u=>u.b===d.vc))body+=`<div class="sub">समापन</div>`+paras(L.cl);
+    if(vo.id==='rgs-lecture'){const M=L.media||{};media=vo.u.flatMap(u=>(u.m||[]).map(([p,s])=>M[p]?`<a class="yt" href="${ytUrl(M[p],s)}" target="_blank" rel="noopener">${ic('play')}प्रवचन ${esc(p)} · ${fmt(s)} से</a>`:'')).join('')}
+  }
+  const long=vo.len>650, sub=[vo.wk,vo.sc].filter(Boolean).join(' · '), rd=vo.lids.some(l=>d.L[l]&&d.L[l].rd);
+  return `<section class="vc" id="v-${vo.id}">
+   <header><span class="mono">${vo.m}</span><span class="nm"><b>${esc(vo.nm)}</b><small>${esc(sub)}${rd?' · हिन्दी पुराना मसौदा':''}</small></span></header>
+   ${media?`<div>${media}</div>`:''}
+   <div class="body t-read${long&&!open?' clip':''}">${body}</div>
+   <div class="ft"><small>लगभग ${mins(vo.len)} मिनट</small>${long&&!full?`<button class="btn ghost" data-a="more" data-k="${esc(key)}" aria-expanded="${!!open}">${open?'कम करें':'पूरा पढ़ें'}</button>`:''}</div>
+  </section>`;
+}
+function ddMenu(vs){
+  const opt=(id,m,nm,sub,cls='')=>`<button role="option" aria-selected="${S.voice===id}" data-a="pick" data-vid="${id}"><span class="mono ${cls}">${m}</span><span class="nm">${nm}<small>${sub}</small></span>${ic('tick','tick')}</button>`;
+  let h=opt('all','सब','सभी एक साथ',`${tk(vs.length)}, क्रम से`,'all'),g='';
+  vs.forEach(v=>{if(v.g!==g){g=v.g;h+=`<div class="grp">${GN[g]}</div>`}h+=opt(v.id,v.m,esc(v.nm),`${esc(v.wk)} · ${mins(v.len)} मिनट`)});
+  return h;
+}
+function ddButton(d){
+  const vs=voicesFor(d,S.n);if(!vs.length)return '';
+  const cur=S.voice==='all'?null:vs.find(x=>x.id===S.voice);
+  return `<div class="dd" id="dd"><button class="ddb" data-a="dd" aria-haspopup="listbox" aria-expanded="false">${cur?`<span class="mono">${cur.m}</span><span class="lbl">${esc(cur.nm)}<small>${esc(cur.wk)}</small></span>`:`<span class="mono all">सब</span><span class="lbl">सभी आचार्य<small>${tk(vs.length)} · क्रम से</small></span>`}${ic('down','car')}</button></div>`;
+}
+function noteHTML(key){const tx=S.notes[key];return tx&&tx.trim()?`<div class="note"><div class="t-label"><span>मेरा मनन</span><button class="btn ghost" style="min-height:32px" data-a="note">बदलें</button></div>${esc(tx)}</div>`:''}
+function noteSheet(){
+  const key=vk(S.p.c,S.p.ch,S.n);
+  sheet(`<h3>मनन · श्लोक ${key}</h3><div class="t-label" style="margin:-8px 0 10px">इस श्लोक पर आपके विचार, केवल आपके लिए</div><textarea id="nt" aria-label="मनन">${esc(S.notes[key]||'')}</textarea><div style="display:flex;gap:8px;margin-top:12px">${S.notes[key]?'<button class="btn sec" data-a="delnote">हटाएँ</button>':''}<button class="btn" style="flex:1" data-a="savenote">सहेजें</button></div>`);
+  setTimeout(()=>document.getElementById('nt')?.focus(),30);
+}
+function tikaView(d){
+  const {c,ch}=S.p,v=d.v[S.n-1],vs=voicesFor(d,S.n),key=vk(c,ch,v.n);
+  markRead(c,ch,S.n,v.l[0][0]);
+  let h=`<div class="shk"><div class="hd"><span class="num">${key}</span>${v.sp?`<span class="t-label">${esc(v.sp)}</span>`:''}</div>
+    <div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>
+    <div class="t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>${v.rd?'<span class="chip n">पुराना मसौदा</span>':''}</span><button class="cpy" data-a="copy">${ic('copy')}कॉपी करें</button></div></div>${noteHTML(key)}`;
+  if(!vs.length){
+    const nx=d.v.find(x=>x.n>S.n&&voicesFor(d,x.n).length),pv=[...d.v].reverse().find(x=>x.n<S.n&&voicesFor(d,x.n).length);
+    return h+`<div class="empty"><b>इस श्लोक पर अभी कोई टीका नहीं है</b><p>इस अध्याय में जिन श्लोकों पर टीका है, वहाँ जाएँ:</p><div class="jl">${pv?`<button class="btn sec" data-a="jump" data-n="${pv.n}">${ic('prev')}श्लोक ${pv.n}</button>`:''}${nx?`<button class="btn sec" data-a="jump" data-n="${nx.n}">श्लोक ${nx.n} ${ic('next')}</button>`:''}</div></div>`;
+  }
+  if(S.voice!=='all'&&!vs.find(x=>x.id===S.voice))S.voice='all';
+  const cur=S.voice==='all'?null:vs.find(x=>x.id===S.voice);
+  h+=`<div class="tc"><div class="seg" role="radiogroup" aria-label="टीका की भाषा"><button role="radio" aria-checked="${S.orig}" class="${S.orig?'on':''}" data-a="origset" data-k="1">संस्कृत + हिन्दी</button><button role="radio" aria-checked="${!S.orig}" class="${S.orig?'':'on'}" data-a="origset" data-k="0">केवल हिन्दी</button></div><div class="mt">${ic('info')}<span>${S.orig?'आचार्य का हर संस्कृत वाक्य, उसके नीचे उसका हिन्दी भावानुवाद':'आचार्यों की टीका का हिन्दी भावानुवाद'} (मशीन से बना, जाँच बाकी)</span></div></div>`;
+  if(cur){
+    const i=vs.indexOf(cur),nx=vs[i+1];
+    h+=voiceCard(d,cur,true)+`<div class="nxt">${nx?`<button class="btn sec wide" data-a="pick" data-vid="${nx.id}">अगली टीका: ${esc(nx.nm)} ${ic('next')}</button>`:`<button class="btn sec wide" data-a="pick" data-vid="all">सभी टीकाएँ एक साथ देखें</button>`}</div>`;
+  }else{
+    let g='';vs.forEach(vo=>{if(vo.g!==g){g=vo.g;h+=`<div class="gh">${GN[g]}</div>`}h+=voiceCard(d,vo,false)});
+  }
+  return h+'<div style="height:20px"></div>';
+}
+function reader(){
+  const {c,ch}=S.p,k=ckey(c,ch),d=getCh(c,ch);
+  if(!d)return readHead(null)+(ERR[k]?errBox(ERR[k],k):loading());
+  if(S.n<1||S.n>d.vc)S.n=1;
+  if(S.p.first){const vid=S.p.first;delete S.p.first;const f=d.v.find(v=>voicesFor(d,v.n).some(x=>x.id===vid));if(f){S.n=f.n;S.voice=vid}}
+  return readHead(d)+(S.view==='path'?pathView(d):tikaView(d));
+}
+function rbar(){
+  const d=CH.get(ckey(S.p.c,S.p.ch)),vc=d?d.vc:(chInfo(S.p.c,S.p.ch)||{}).vc||0;
+  return `<div class="rbar"><button class="ib" data-a="step" data-d="-1" aria-label="पिछला श्लोक" ${S.n<=1?'disabled':''}>${ic('prev')}</button><button class="pk" data-a="picker">श्लोक ${S.n} / ${vc} ${ic('down')}</button><button class="ib" data-a="step" data-d="1" aria-label="अगला श्लोक" ${S.n>=vc?'disabled':''}>${ic('next')}</button></div>`;
+}
+const headH=()=>{const h=view.querySelector('.stick');return h?h.offsetHeight:0};
+function afterRead(){
+  if(S.r!=='read')return;
+  if(S.view==='path'){const el=document.getElementById('s'+S.n);view.scrollTop=el&&S.n!==1?el.offsetTop-headH():0}else view.scrollTop=0;
+  if(S.p.vid){const el=document.getElementById('v-'+S.p.vid);if(el){view.scrollTop=el.offsetTop-headH()-10;S.p.vid=''}}
+}
+
+/* ---------- render ---------- */
+const TABS=[['home','home','आरम्भ'],['lib','book','ग्रन्थ'],['ach','people','आचार्य'],['search','search','खोज'],['me','user','मेरा']];
+const tabOf=r=>({home:'home',lib:'lib',canto:'lib',chapter:'lib',ach:'ach',acharya:'ach',search:'search',me:'me'})[r];
+const ROUTES={home,lib,canto,chapter,search,me,ach:achList,acharya,welcome,read:reader};
+function render(){
+  if(!IX){view.innerHTML=IXERR?errBox(IXERR,'index'):loading();foot.innerHTML='';return}
+  const f=ROUTES[S.r]||home;
+  view.innerHTML=f();
+  foot.innerHTML=S.r==='welcome'?'':S.r==='read'?rbar():`<nav class="tabs">${TABS.map(([r,i,t])=>`<button class="${tabOf(S.r)===r?'on':''}" data-a="tab" data-r="${r}" aria-current="${tabOf(S.r)===r?'page':'false'}">${ic(i)}${t}</button>`).join('')}</nav>`;
+  if(S.r==='search')doSearch();
+}
+function rerender(keepScroll=true){const y=view.scrollTop;render();if(keepScroll)view.scrollTop=y}
+
+/* ---------- sheets ---------- */
+function sheet(h){closeSheet();const d=document.createElement('div');d.className='scrim';d.innerHTML=`<div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${h}</div>`;scr.appendChild(d);const sh=d.querySelector('.sheet');sh.tabIndex=-1;sh.focus({preventScroll:true})}
+function closeSheet(){scr.querySelectorAll('.scrim').forEach(x=>x.remove())}
+function aaSheet(){
+  const pal=[['kumkum','कुमकुम','#8C1D2F'],['kesar','केसर','#A1450E'],['shyam','श्याम','#263F7A']];
+  sheet(`<h3>पढ़ने की सेटिंग</h3>
+  <div class="set"><div class="lb"><b>अक्षर का आकार</b><span class="t-label" id="fsv">${Math.round(S.fs*100)}%</span></div><input type="range" id="fs" min="0.9" max="1.3" step="0.05" value="${S.fs}" aria-label="अक्षर का आकार"><div class="t-shlok" style="text-align:center">कृष्णोपासनलालसः</div></div>
+  <div class="set"><div class="lb"><b>रंग</b></div><div class="pals" role="radiogroup" aria-label="रंग">${pal.map(([k,t,c])=>`<button role="radio" aria-checked="${S.pal===k}" data-a="pal" data-k="${k}"><i style="background:${c}"></i>${t}</button>`).join('')}</div></div>
+  <div class="set"><div class="lb"><b>दिन / रात</b></div><div class="seg">${[['auto','फ़ोन जैसा'],['light','दिन'],['dark','रात']].map(([k,t])=>`<button class="${S.theme===k?'on':''}" data-a="theme" data-k="${k}">${t}</button>`).join('')}</div></div>
+  <div class="set"><div class="lb"><span><b>अर्थ कहाँ दिखे</b><small>मूल + अर्थ दृश्य में</small></span></div><div class="seg"><button class="${S.lay==='block'?'on':''}" data-a="lay" data-k="block">पूरे श्लोक के नीचे</button><button class="${S.lay==='line'?'on':''}" data-a="lay" data-k="line">हर पंक्ति के नीचे</button></div></div>
+  <div class="set"><div class="lb"><span><b>टीका: संस्कृत + हिन्दी</b><small>आचार्य का हर संस्कृत वाक्य, नीचे उसका हिन्दी</small></span><button class="sw" role="switch" aria-checked="${S.orig}" data-a="orig" aria-label="टीका का संस्कृत मूल"></button></div></div>
+  <div class="set"><button class="row" style="border:0;padding:4px 0" data-a="lvl"><span class="nm"><b>पढ़ने का स्तर</b><small>${LV[S.lvl].t}</small></span>${ic('next','ch')}</button></div>
+  <button class="btn wide" data-a="close" style="margin-top:8px">हो गया</button>`);
+  document.getElementById('fs').addEventListener('input',e=>{S.fs=+e.target.value;document.getElementById('fsv').textContent=Math.round(S.fs*100)+'%';applyLook();save()});
+}
+function picker(){
+  const d=CH.get(ckey(S.p.c,S.p.ch));if(!d)return;
+  sheet(`<h3>श्लोक चुनें</h3><div class="t-label" style="margin:-8px 0 12px">बिन्दु वाले श्लोकों पर टीकाएँ हैं</div><div class="grid">${d.v.map(v=>`<button class="${v.n===S.n?'on':''} ${voicesFor(d,v.n).length?'has':''}" data-a="jump" data-n="${v.n}">${v.n}</button>`).join('')}</div>`);
+}
+
+/* ---------- events ---------- */
+function openVerse(c,ch,n,v,vid){
+  closeSheet();
+  const set=()=>{S.n=n;S.view=v;if(vid)S.voice='all'};
+  if(S.r==='read'&&S.p.c===c&&S.p.ch===ch){set();S.p.vid=vid||'';render();afterRead()}
+  else go('read',{c,ch,vid:vid||''},true,set);  // set after go() saved the current verse/view for the back button
+}
+function curInView(){
+  if(S.r!=='read'||S.view!=='path')return S.n;
+  const y=view.scrollTop+headH()+40;let n=S.n;
+  for(const s of view.querySelectorAll('.vs')){if(s.offsetTop<=y)n=+s.dataset.n;else break}
+  return n;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  const dd=document.getElementById('dd');
+  if(dd&&dd.classList.contains('open')&&!e.target.closest('#dd'))closeDD();
+  if(!b){if(e.target.classList.contains('scrim'))closeSheet();return}
+  const a=b.dataset.a,d=b.dataset;
+  switch(a){
+   case 'back':back();break;
+   case 'tab':S.hist=[];go(d.r,{},false);break;
+   case 'go':go(d.r,{c:+d.c||0,ch:+d.ch||0,id:d.id||''});break;
+   case 'none':break;
+   case 'retry':if(d.k==='index'){bootIndex();render()}else if(d.k==='shloks'){SHLERR=null;doSearch()}else{delete ERR[d.k];rerender(false);if(S.r==='read')afterRead()}break;
+   case 'open':openVerse(+d.c,+d.ch,+d.n,d.v,d.vid);break;
+   case 'openv':S.view='tika';S.voice=d.vid;S.n=1;go('read',{c:+d.c,ch:+d.ch,first:d.vid});break;
+   case 'view':if(S.view!==d.v){if(d.v==='tika')S.n=curInView();S.view=d.v;render();afterRead()}break;
+   case 'step':{const dv=CH.get(ckey(S.p.c,S.p.ch));const n=S.n+ +d.d;if(dv&&n>=1&&n<=dv.vc){S.n=n;render();afterRead()}break}
+   case 'picker':picker();break;
+   case 'jump':S.n=+d.n;closeSheet();render();afterRead();break;
+   case 'mark':{const key=vk(S.p.c,S.p.ch,S.n),i=S.saved.indexOf(key),dv=CH.get(ckey(S.p.c,S.p.ch));
+     if(i>=0)S.saved.splice(i,1);else{S.saved.push(key);if(dv){const v=dv.v[S.n-1];S.snip[key]=[v.l[0][0],v.l[0][1]]}}
+     save();render();afterRead();toast(i>=0?'हटा दिया':'श्लोक '+key+' सहेजा गया');break}
+   case 'aa':aaSheet();break;
+   case 'close':closeSheet();break;
+   case 'pal':S.pal=d.k;applyLook();save();aaSheet();break;
+   case 'theme':S.theme=d.k;applyLook();save();aaSheet();break;
+   case 'lay':S.lay=d.k;save();aaSheet();if(S.r==='read'){render();afterRead()}break;
+   case 'orig':S.orig=!S.orig;save();b.setAttribute('aria-checked',S.orig);if(S.r==='read'||S.r==='chapter')rerender();break;
+   case 'origset':S.orig=d.k==='1';save();rerender();break;
+   case 'more':{S.open[d.k]=!S.open[d.k];const y=view.scrollTop;render();view.scrollTop=y;break}
+   case 'dd':{
+     if(!dd)break;
+     if(dd.classList.toggle('open')){const dv=CH.get(ckey(S.p.c,S.p.ch));const m=document.createElement('div');m.className='ddm';m.setAttribute('role','listbox');m.innerHTML=ddMenu(voicesFor(dv,S.n));dd.appendChild(m);b.setAttribute('aria-expanded','true');m.querySelector('[aria-selected=true]')?.focus()}
+     else closeDD();
+     break}
+   case 'pick':S.voice=d.vid;render();view.scrollTop=0;break;
+   case 'lec':lecSheet(d.p);break;
+   case 'note':noteSheet();break;
+   case 'savenote':{const key=vk(S.p.c,S.p.ch,S.n),v=document.getElementById('nt').value.trim();
+     if(v){S.notes[key]=v;const dv=CH.get(ckey(S.p.c,S.p.ch));if(dv){const x=dv.v[S.n-1];S.snip[key]=[x.l[0][0],x.l[0][1]]}}else delete S.notes[key];
+     save();closeSheet();rerender();toast(v?'मनन सहेजा गया':'मनन हटाया गया');break}
+   case 'delnote':delete S.notes[vk(S.p.c,S.p.ch,S.n)];save();closeSheet();rerender();toast('मनन हटाया गया');break;
+   case 'copy':{const dv=CH.get(ckey(S.p.c,S.p.ch));if(!dv)break;const v=dv.v[S.n-1];copyText(v.l.map(x=>x[0]).join('\n')+'\n\n'+v.l.map(x=>x[1]).join(' ')+'\n— श्रीमद्भागवत '+vk(S.p.c,S.p.ch,v.n));break}
+   case 'setlvl':setLevel(d.k);render();break;
+   case 'setlvl2':setLevel(d.k);lvlSheet();rerender();break;
+   case 'lvl':lvlSheet();break;
+   case 'start':save();first=false;S.hist=[];go('home',{},false);break;
+   case 'qs':S.qs=d.k;render();break;
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!closeDD())closeSheet()}
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&e.target.closest('.ddm')){e.preventDefault();const o=[...document.querySelectorAll('.ddm [role=option]')];const i=o.indexOf(e.target);o[(i+(e.key==='ArrowDown'?1:-1)+o.length)%o.length].focus()}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;doSearch()}});
+view.addEventListener('scroll',()=>{if(S.r==='read'&&S.view==='path'){const n=curInView();if(n!==S.n){S.n=n;const dv=CH.get(ckey(S.p.c,S.p.ch));if(dv)markRead(S.p.c,S.p.ch,n,dv.v[n-1].l[0][0]);const pk=foot.querySelector('.pk');if(pk)pk.firstChild.textContent=`श्लोक ${n} / ${dv?dv.vc:''} `;view.querySelectorAll('.vs.cur').forEach(x=>x.classList.remove('cur'));const vb=foot.querySelectorAll('.rbar .ib');if(vb.length===2&&dv){vb[0].disabled=n<=1;vb[1].disabled=n>=dv.vc}}}},{passive:true});
+
+/* ---------- installed web app (iPhone home screen or any browser): offline copy, back gesture, install hint ---------- */
+// Not in the Android APK: it is offline already and its back button calls ssBack() itself.
+const IN_APK=location.hostname==='appassets.androidplatform.net';
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+// One extra history entry while away from home: the browser's back (or the iPhone back swipe) then runs ssBack()
+// instead of leaving the app.
+function guardHist(){if(IN_APK)return;if(S.r!=='home'&&S.r!=='welcome'&&!(history.state&&history.state.ss))history.pushState({ss:1},'')}
+addEventListener('popstate',()=>{if(!IN_APK&&window.ssBack())guardHist()});
+function offlineBar(done,total){
+  let d=document.querySelector('.offl');
+  if(done===undefined){d?.remove();return}
+  if(!d){d=document.createElement('div');d.className='offl';d.setAttribute('role','status');d.innerHTML='<span></span><i><b></b></i>';document.body.appendChild(d)}
+  const pc=total?Math.round(100*done/total):100;
+  d.firstChild.textContent=`बिना इंटरनेट पढ़ने के लिए सहेजा जा रहा है… ${pc}%`;d.querySelector('b').style.width=pc+'%';
+}
+const SW_OK='serviceWorker' in navigator&&!IN_APK&&(location.protocol==='https:'||/^(127\.0\.0\.1|localhost)$/.test(location.hostname));
+if(SW_OK){
+  const hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('message',e=>{
+    const m=e.data||{};
+    if(m.t==='progress')offlineBar(m.done,m.total);
+    else if(m.t==='saved'){offlineBar();if(m.fetched)toast('अब यह ऐप बिना इंटरनेट के भी चलेगा')}
+    else if(m.t==='save-failed'){offlineBar();console.error('offline copy incomplete:',m.error);toast('पूरी प्रति सहेजी नहीं जा सकी: इंटरनेट से ऐप फिर खोलें')}
+  });
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadController)toast('नया संस्करण आ गया: ऐप दोबारा खोलें')});
+  navigator.serviceWorker.register('sw.js').then(()=>{
+    if(!STANDALONE)return;  // a Safari tab has storage separate from the home-screen app: save the full copy only there
+    navigator.storage?.persist?.().catch(e=>console.error('persistent storage request failed',e));
+    return navigator.serviceWorker.ready.then(r=>r.active.postMessage({t:'save-all'}));
+  }).catch(e=>console.error('offline copy (service worker) could not be set up',e));
+}
+// iPhone/iPad Safari tab: show once per day how to install it as an app
+(()=>{
+  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(!ios||STANDALONE||IN_APK)return;
+  const K='ss-a2hs-hidden';let t=0;try{t=+localStorage.getItem(K)||0}catch(e){}
+  if(Date.now()-t<864e5)return;
+  const d=document.createElement('div');d.className=first?'a2hs up':'a2hs';  // top on the first-run screen: its start button is at the bottom
+  d.setAttribute('role','note');
+  d.innerHTML='इसे ऐप की तरह, बिना इंटरनेट पढ़ने के लिए: Safari में नीचे <b>शेयर ⬆︎</b> दबाएँ, फिर <b>“Add to Home Screen”</b>, और होम स्क्रीन के आइकन से खोलें।<button aria-label="बंद करें">×</button>';
+  d.querySelector('button').onclick=()=>{d.remove();try{localStorage.setItem(K,String(Date.now()))}catch(e){}};
+  document.body.appendChild(d);
+})();
+
+/* ---------- start ---------- */
+S.r=first?'welcome':'home';
+render();
+bootIndex();
+})();
+</script>
+</body>
+</html>
