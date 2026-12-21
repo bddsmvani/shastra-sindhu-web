@@ -44,7 +44,6 @@ input{font:inherit;font-size:16px;color:var(--ink)}
 .view::-webkit-scrollbar{display:none}
 #foot{flex:none}
 /* type styles */
-.t-title{font:700 26px/1.15 var(--f-ui);margin:0}
 .t-h{font:600 18px/1.3 var(--f-ui);margin:0}
 .t-label{font:500 13px/1.3 var(--f-ui);color:var(--ink2)}
 .t-shlok{font:400 calc(var(--fs)*20px)/1.95 var(--f-shlok);color:var(--ink)}
@@ -102,33 +101,17 @@ input{font:inherit;font-size:16px;color:var(--ink)}
 .field input{flex:1;border:0;background:none;outline:none;min-height:46px}
 .field svg{width:20px;height:20px;fill:none;stroke:var(--ink3);stroke-width:2}
 input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
 .rule{display:flex;align-items:center;gap:10px;color:var(--gold);margin:6px 0}
 .rule::before,.rule::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.6}
 .rule svg{width:14px;height:14px;fill:currentColor}
 /* screens */
 .pad{padding:12px 18px 28px}
-.home-h{padding:12px 20px 4px;display:flex;align-items:center;justify-content:space-between}
-.home-h .t-title{font-size:28px}
-.sec-t{display:flex;align-items:baseline;justify-content:space-between;margin:22px 0 10px}
-.cont{display:block;width:100%;text-align:left;padding:16px;margin-top:10px}
-.cont .t-shlok{font-size:17px;line-height:1.7;margin:6px 0 10px}
-.bar{height:4px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
-.today{padding:20px 18px 16px;background:var(--soft);border:1px solid var(--line);border-radius:18px;text-align:center}
-.today .t-mean{font-size:15.5px;color:var(--ink2);text-align:left;margin-top:10px}
 .row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid var(--line);min-height:56px}
 .row:last-child{border-bottom:0}
 .row .nm{flex:1}
 .row .nm b{display:block;font-weight:600;font-size:16px;line-height:1.3}
 .row .nm small{color:var(--ink2);font-size:13.5px}
 .row .ch{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;flex:none}
-.row.dim{opacity:.55}
-.badge{width:40px;height:40px;border-radius:12px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:600;font-size:15px;flex:none;color:var(--ink)}
-.row .badge.acc{background:var(--tint);color:var(--acc);border-color:transparent}
-.book{display:flex;gap:16px;align-items:center;padding:18px}
-.book .cov{width:64px;height:88px;border-radius:6px 10px 10px 6px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font:400 26px/1 var(--f-shlok);box-shadow:inset 6px 0 0 rgba(0,0,0,.18);flex:none}
-.sar{padding:14px 16px 8px;background:var(--soft);border-radius:var(--r);border:1px solid var(--line);margin-bottom:10px}
-.sar .body.clip{max-height:12em;overflow:hidden;-webkit-mask:linear-gradient(#000 55%,transparent);mask:linear-gradient(#000 55%,transparent)}
 .sl{display:flex;gap:12px;width:100%;text-align:left;padding:12px 2px;border-bottom:1px solid var(--line)}
 .sl .n{width:30px;flex:none;font:600 14px/1.9 var(--f-ui);color:var(--gold);text-align:right}
 .sl .x{flex:1}
@@ -222,17 +205,6 @@ mark{background:var(--tint);color:inherit;border-radius:3px;padding:0 1px;box-sh
 .opt small{display:block;color:var(--ink2);font-size:13.5px;line-height:1.45;margin-top:2px}
 .opt .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--line2);flex:none;margin-top:3px}
 .opt[aria-checked=true] .rd{border:6px solid var(--acc)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stats .card{padding:14px}
-.stats b{display:block;font:700 26px/1.1 var(--f-ui);color:var(--acc)}
-.stats span{font-size:13.5px;color:var(--ink2)}
-.covd{display:flex;gap:3px;margin-top:5px}.covd i{width:12px;height:4px;border-radius:2px;background:var(--line2)}.covd i.on{background:var(--acc)}
-.prof{padding:18px;text-align:center}
-.prof .mono{width:64px;height:64px;font-size:22px;margin:0 auto 10px}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;font-size:15px;margin:0}
-.kv dt{color:var(--ink2)}.kv dd{margin:0;font-weight:500}
-.chs{display:flex;flex-wrap:wrap;gap:8px}
-.chs .btn{min-height:40px;padding:0 12px}
 .note{margin:10px 16px 0;padding:12px 14px;border-radius:14px;background:var(--tint);font:400 15px/1.7 var(--f-read);white-space:pre-wrap}
 .note .t-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;white-space:normal}
 textarea{width:100%;min-height:140px;border:1px solid var(--line2);border-radius:12px;padding:12px;background:var(--card);font:400 16px/1.7 var(--f-read);color:var(--ink);resize:vertical}
@@ -248,6 +220,70 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--t
 .cpy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8}
 .foot-note{margin-top:26px;font-size:12.5px;color:var(--ink3);text-align:center;line-height:1.5}
 .spin{margin:60px auto;text-align:center;color:var(--ink2)}
+/* start pages (home, library, canto, chapter, acharyas, mine, search header): own classes; the reader's are untouched */
+.st{padding:6px 20px 32px}
+.st-hd{padding:16px 20px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:64px}
+.st-brand{font:700 28px/1.2 var(--f-ui);margin:0}
+.st-ask{margin:2px 0 16px;color:var(--ink2);font-size:16px}
+.st-h{font:600 17px/1.3 var(--f-ui);margin:0}
+.st-gap{margin:30px 0 4px}
+.st-k{display:block;font:500 13.5px/1.3 var(--f-ui);color:var(--ink2)}
+.st-quiet{display:flex;gap:6px;align-items:flex-start;color:var(--ink3);font-size:13.5px;line-height:1.5;margin:14px 2px 0}
+.st-quiet svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;flex:none;margin-top:3px;stroke-linecap:round;stroke-linejoin:round}
+.st-cont{display:block;width:100%;text-align:left;margin-top:10px;padding:20px 20px 18px;border-radius:20px;background:var(--tint)}
+.st-where{display:block;font:600 18px/1.35 var(--f-ui);margin-top:2px}
+.st-line{display:block;font:400 calc(var(--fs)*17px)/1.75 var(--f-shlok);margin-top:10px}
+.st-line2{display:block;color:var(--ink2);margin-top:4px}
+.st-go{margin-top:16px}
+.st-today{margin-top:36px}
+.st-sh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.st-verse{text-align:center;font-size:calc(var(--fs)*18.5px);line-height:1.85}
+.st-mean{font:400 calc(var(--fs)*16px)/1.8 var(--f-read);color:var(--ink2);margin:0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.st-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--acc);font-weight:600;font-size:15.5px;margin-top:4px}
+.st-link svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.st-mid{display:flex;justify-content:center;width:100%;margin-top:4px}
+.st-wait{color:var(--ink3);text-align:center;padding:20px 0}
+.st-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:92px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.st-tile b{font:600 28px/1 var(--f-ui);color:var(--acc)}
+.st-tile span{font-size:14px;color:var(--ink2)}
+.st-tile.off{background:transparent;border-style:dashed;opacity:.45}
+.st-tile.off b{color:var(--ink3)}
+.st-list{display:flex;flex-direction:column}
+.st-wk{margin:0 0 14px}
+.st-tools{display:flex;align-items:center;gap:4px}
+.st-lang{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);color:var(--ink2);font:600 14px/1 var(--f-ui)}
+.wel-lang{display:flex;justify-content:flex-end;width:100%}
+.st-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 2px;min-height:64px;border-bottom:1px solid var(--line)}
+.st-list .st-row:last-child{border-bottom:0}
+.st-row .ch{width:18px;height:18px;fill:none;stroke:var(--ink3);stroke-width:2;flex:none}
+.st-nm{flex:1}
+.st-nm b{display:block;font-weight:600;font-size:16.5px;line-height:1.35}
+.st-nm small{display:block;color:var(--ink2);font-size:13.5px;line-height:1.4;margin-top:1px}
+.st-no{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none;font:600 16px/1 var(--f-ui);color:var(--acc);background:var(--tint)}
+.st-no.done{background:var(--acc);color:var(--acc-ink)}
+.st-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--soft);color:var(--acc)}
+.st-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.st-ic.pl svg{width:16px;height:16px;fill:currentColor;stroke:none}
+.st-more{margin-top:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.st-big{min-height:54px;font-size:17px;border-radius:14px;margin-top:10px}
+.st-mono{width:40px;height:40px;font-size:15px}
+.st-box{border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:14px}
+.st-prof{text-align:center;padding:16px 0 4px}
+.st-prof .mono{width:68px;height:68px;font-size:24px;margin:0 auto 12px}
+.st-prof h1{font:700 22px/1.3 var(--f-ui);margin:0}
+.st-prof p{margin:4px 0 0;color:var(--ink2);font-size:15px}
+.st-cg{margin-top:16px}
+.st-nums{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.st-nums button{min-width:46px;height:46px;padding:0 10px;border-radius:12px;border:1px solid var(--line2);font-weight:600;color:var(--acc)}
+.st-sum{margin:0;color:var(--ink2);font-size:15px}
+.st-sum b{color:var(--ink);font-weight:600}
+.st-intro{padding:0 0 6px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.st-who{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.st-who b{display:block;font-size:15.5px;line-height:1.3}
+.st-who small{display:block;color:var(--ink2);font-size:13px}
+.st-hint{color:var(--ink3);font-size:14px;line-height:1.6;margin:8px 2px 0}
+.st-hint svg{width:16px;height:16px;vertical-align:-3px;fill:none;stroke:var(--ink2);stroke-width:1.8;stroke-linejoin:round}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* installed web app: offline-copy progress and the iPhone "Add to Home Screen" hint */
 .offl{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:60;background:var(--ink);color:var(--paper);font:500 13px/1.3 var(--f-ui);padding:8px 14px 10px;border-radius:12px;width:min(92vw,360px);box-shadow:0 6px 20px rgba(0,0,0,.18)}
@@ -267,7 +303,14 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--t
 (()=>{
 /* ---------- constants ---------- */
 const LS='ss-app-v1';
-const MONO={sridhara:'श्री',viraraghava:'वी',vijayadhvaja:'ध्व',vallabha:'व',sanatana:'स',jiva:'जी','jiva-bks':'जी','jiva-vt':'जी',vct:'वि',harisuri:'ह',bbt:'प्र','rgs-lecture':'रा'};
+const UI='hi';  // en.html is this file with the English interface and English data (written by tools/make_en.py)
+const PAGE={hi:'index.html',en:'en.html'};
+/* which book: ?w=bg opens the Bhagavad-gita (data-bg/, its own reading progress); otherwise the Bhagavatam (data/) */
+const WK=new URLSearchParams(location.search).get('w')==='bg'
+ ?{id:'bg',data:'data-bg/',title:'श्रीमद्भगवद्गीता',pick:'अध्याय चुनें'}
+ :{id:'sb',data:'data/',title:'श्रीमद्भागवत',pick:'स्कन्ध चुनें'};
+const PROG=['saved','notes','read','days','last','snip'];  // per book; the look and the level are shared
+const MONO={ramanuja:'रा',baladeva:'ब',sridhara:'श्री',viraraghava:'वी',vijayadhvaja:'ध्व',vallabha:'व',sanatana:'स',jiva:'जी','jiva-bks':'जी','jiva-vt':'जी',vct:'वि',harisuri:'ह',bbt:'प्र','rgs-lecture':'रा','ggs-lecture':'गौ'};
 const LANG={sa:'संस्कृत',en:'अंग्रेज़ी',hi:'हिन्दी (प्रवचन)'};
 const GN={a:'आचार्यों की टीकाएँ',p:'श्रील प्रभुपाद',l:'प्रवचन'};
 const LV={new:{t:'नया साधक',d:'सरल हिन्दी से शुरू। पहले श्रील प्रभुपाद और प्रवचन, फिर आचार्य।',orig:false,lay:'block'},
@@ -297,11 +340,18 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dstr(new Date());
 const dayAgo=k=>{const d=new Date();d.setDate(d.getDate()-k);return dstr(d)};
 let S={r:'home',p:{},hist:[],n:1,view:'path',voice:'all',open:{},q:'',qs:'ch',
-  fs:1,pal:'kumkum',theme:'auto',orig:false,lay:'line',lvl:'reg',saved:[],notes:{},read:{},days:[],last:null,snip:{}};
-const KEEP=['fs','pal','theme','orig','lay','lvl','saved','notes','read','days','last','snip'];
+  fs:1,pal:'kumkum',theme:'auto',orig:false,lay:'line',lvl:'reg',wk:'sb',lang:UI,saved:[],notes:{},read:{},days:[],last:null,snip:{}};
+const KEEP=['fs','pal','theme','orig','lay','lvl','wk','lang','saved','notes','read','days','last','snip'];
 let first=true;
-try{const raw=localStorage.getItem(LS);if(raw){first=false;const o=JSON.parse(raw);for(const k of KEEP)if(k in o)S[k]=o[k]}}catch(e){console.error('settings could not be read',e)}
-const save=()=>{try{const o={};for(const k of KEEP)o[k]=S[k];localStorage.setItem(LS,JSON.stringify(o))}catch(e){console.error('settings could not be saved',e)}};
+const own=k=>WK.id==='bg'&&PROG.includes(k);  // kept under LS+'-bg' for the Gita
+try{const raw=localStorage.getItem(LS);if(raw){first=false;const o=JSON.parse(raw);for(const k of KEEP)if(k in o&&!own(k))S[k]=o[k]}
+  if(WK.id==='bg'){const o=JSON.parse(localStorage.getItem(LS+'-bg')||'{}');for(const k of PROG)if(k in o)S[k]=o[k]}}catch(e){console.error('settings could not be read',e)}
+{const q=new URLSearchParams(location.search),toBg=WK.id==='sb'&&S.wk==='bg'&&!q.has('w');  // open the book and the language read last
+ if(!first&&(toBg||(S.lang!==UI&&PAGE[S.lang]))){location.replace((S.lang!==UI&&PAGE[S.lang]?PAGE[S.lang]:location.pathname)+(toBg?'?w=bg':location.search));return}}
+const save=()=>{try{const o=WK.id==='bg'?JSON.parse(localStorage.getItem(LS)||'{}'):{};for(const k of KEEP)if(!own(k))o[k]=S[k];localStorage.setItem(LS,JSON.stringify(o));
+  if(WK.id==='bg'){const g={};for(const k of PROG)g[k]=S[k];localStorage.setItem(LS+'-bg',JSON.stringify(g))}}catch(e){console.error('settings could not be saved',e)}};
+function setLang(l){if(l===UI||!PAGE[l])return;S.lang=l;save();location.href=PAGE[l]+location.search}
+function setWork(id){if(id===WK.id)return;S.wk=id;save();location.href=location.pathname+(id==='bg'?'?w=bg':'?w=sb')}
 const root=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function applyLook(){
   root.style.setProperty('--fs',S.fs);
@@ -322,12 +372,14 @@ let NAV=0, SHL=null, SHLERR=null, SHLPEND=false;
 const getJSON=url=>fetch(url).then(r=>{if(!r.ok)throw new Error(url+': HTTP '+r.status);return r.json()});
 const ckey=(c,ch)=>c+'.'+ch;
 const vk=(c,ch,n)=>c+'.'+ch+'.'+n;
+const rf=(c,ch,n)=>(WK.id==='bg'?'':c+'.')+ch+(n==null?'':'.'+n);  // shown to the reader
+const rfk=k=>WK.id==='bg'?k.split('.').slice(1).join('.'):k;
 const chInfo=(c,ch)=>IX.chapters.find(x=>x.c===c&&x.ch===ch);
 const rng=r=>{const [a,b]=String(r).split('-').map(Number);return [a,b||a]};
 function bootIndex(){
   IXERR=null;
-  getJSON('data/index.json').then(ix=>{
-    if(!ix||!Array.isArray(ix.chapters)||!ix.chapters.length||!Array.isArray(ix.layers))throw new Error('data/index.json: no chapters');
+  getJSON(WK.data+'index.json').then(ix=>{
+    if(!ix||!Array.isArray(ix.chapters)||!ix.chapters.length||!Array.isArray(ix.layers))throw new Error(WK.data+'index.json: no chapters');
     IX=ix;for(const l of ix.layers)LAYER[l.id]=l;
     console.info('index loaded:',ix.chapters.length,'chapters,',ix.totals.verses,'verses');
     render();
@@ -347,7 +399,7 @@ function prep(d){
   }
 }
 function mkVoice(id){
-  if(id==='bbt'){const l=LAYER['bbt-translation']||LAYER['bbt-purport'];return {id,g:'p',m:MONO.bbt,nm:l.person.replace(/\s*\(BBT\)\s*/,''),wk:'अनुवाद और तात्पर्य (BBT)',sc:'मूल अंग्रेज़ी से',lids:['bbt-translation','bbt-purport']}}
+  if(id==='bbt'){const l=LAYER['bbt-translation']||LAYER['bbt-purport'];return {id,g:'p',m:MONO.bbt,nm:l.person.replace(/\s*\(BBT\)\s*/,''),wk:'अनुवाद और तात्पर्य (BBT)',sc:l.orig_lang==='hi'?'BBT का हिन्दी संस्करण':'मूल अंग्रेज़ी से',lids:['bbt-translation','bbt-purport']}}
   const l=LAYER[id];if(!l)throw new Error('unknown layer '+id);
   return {id,g:l.kind==='lecture'?'l':'a',m:MONO[id]||l.person.replace(/^(परम पूज्य |श्रील |श्री )+/,'').slice(0,1),nm:l.person,wk:l.work,sc:l.school||(l.kind==='lecture'?'मूल हिन्दी प्रवचन':''),lids:[id]};
 }
@@ -356,7 +408,7 @@ function getCh(c,ch){
   const k=ckey(c,ch),d=CH.get(k);
   if(d){CH.delete(k);CH.set(k,d);return d}
   if(!PEND[k]&&!ERR[k]){
-    PEND[k]=getJSON('data/'+k+'.json').then(d=>{prep(d);CH.set(k,d);while(CH.size>5)CH.delete(CH.keys().next().value)})
+    PEND[k]=getJSON(WK.data+k+'.json').then(d=>{prep(d);CH.set(k,d);while(CH.size>5)CH.delete(CH.keys().next().value)})
       .catch(e=>{console.error('chapter load failed',k,e);ERR[k]=String(e.message||e)})
       .finally(()=>{delete PEND[k];if(wants(k)){const y=view.scrollTop;render();if(S.r==='read')afterRead();else if(S.r!=='chapter')view.scrollTop=y}});
   }
@@ -385,7 +437,7 @@ function persons(){return IX.persons.map(P=>{
   const id=isB?'bbt':P.layers[0];
   return {id,layers:P.layers,m:MONO[id]||'',nm:isB?P.person.replace(/\s*\(BBT\)\s*/,''):P.person,
     wk:isB?'अनुवाद और तात्पर्य (BBT)':P.layers.map(l=>LAYER[l].work).join(', '),sc:l0.school||'',
-    lang:LANG[l0.orig_lang]||l0.orig_lang,sh:P.verses,ch:P.chapters,sar:P.intro,lecture:l0.kind==='lecture'}})}
+    lang:(l0.orig_lang==='hi'&&l0.kind!=='lecture'?'हिन्दी':LANG[l0.orig_lang])||l0.orig_lang,sh:P.verses,ch:P.chapters,sar:P.intro,lecture:l0.kind==='lecture'}})}
 
 /* ---------- user progress ---------- */
 function markRead(c,ch,n,line){
@@ -436,117 +488,125 @@ function pairsHTML(segs){return `<div class="pairs">${segs.map(x=>S.orig&&x[0]?`
 const verseRow=(c,ch,v,act,extra='')=>`<button class="sl" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${v.n}" data-v="${act}"><span class="n">${(S.read[ckey(c,ch)]||[]).includes(v.n)?'✓ ':''}${v.n}</span><span class="x"><span class="a">${esc(v.l[0][0])}</span><span class="b">${esc(v.l[0][1])}</span></span>${extra}</button>`;
 
 /* ---------- screens ---------- */
+const cName=c=>WK.id==='bg'?WK.title:(IX.cantos[c]||c)+' स्कन्ध';
+const place=(c,ch)=>cName(c)+', अध्याय '+ch;
 function home(){
   const L=S.last, li=L&&chInfo(L.c,L.ch);
-  let cont;
-  if(L&&li){const done=(S.read[ckey(L.c,L.ch)]||[]).length,pr=Math.round(done/li.vc*100);
-    cont=`<button class="card cont" data-a="open" data-c="${L.c}" data-ch="${L.ch}" data-n="${L.n}" data-v="path">
-     <div class="t-label">पढ़ना जारी रखें · स्कन्ध ${L.c}, अध्याय ${L.ch}</div>
-     ${L.t?`<div class="t-shlok">${esc(L.t)}</div>`:''}
-     <div class="bar"><i style="width:${pr}%"></i></div>
-     <div style="display:flex;justify-content:space-between;margin-top:8px" class="t-label"><span>श्लोक ${L.n} · ${done} / ${li.vc} पढ़े</span><span>${streak()} दिन लगातार</span></div></button>`}
-  else cont=`<button class="card cont" data-a="tab" data-r="lib"><div class="t-label">पढ़ना शुरू करें</div><div class="t-h" style="margin-top:4px">स्कन्ध और अध्याय चुनें</div><div class="t-label" style="margin-top:6px">${IX.totals.chapters} अध्याय तैयार हैं</div></button>`;
+  const cont=L&&li
+   ?`<button class="st-cont" data-a="open" data-c="${L.c}" data-ch="${L.ch}" data-n="${L.n}" data-v="path"><span class="st-k">पढ़ना जारी रखें</span><span class="st-where">${esc(place(L.c,L.ch))} · श्लोक ${L.n}</span>${L.t?`<span class="st-line">${esc(L.t)}</span>`:''}<span class="btn st-go">आगे पढ़ें${ic('next')}</span></button>`
+   :`<button class="st-cont" data-a="tab" data-r="lib"><span class="st-k">स्वागत है</span><span class="st-where">पढ़ना शुरू करें</span><span class="st-line2">${WK.id==='bg'?'अठारह में से कोई अध्याय चुनें।':'पहले स्कन्ध चुनें, फिर अध्याय।'}</span><span class="btn st-go">${WK.pick}${ic('next')}</span></button>`;
   const tp=todayPick();let td='';
   if(tp){const d=getCh(tp.c,tp.ch),k=ckey(tp.c,tp.ch);
     if(d){const v=d.v[tp.n-1],nv=voicesFor(d,tp.n).length;
-      td=`<div class="today"><div class="t-shlok" style="font-size:18px;line-height:1.85">${v.l.map(x=>esc(stripNo(x[0]))).join('<br>')}</div>
-      <div class="rule">${ic('lotus')}</div><div class="t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div>
-      <div style="display:flex;gap:8px;margin-top:14px">${nv?`<button class="btn" style="flex:1" data-a="open" data-c="${tp.c}" data-ch="${tp.ch}" data-n="${tp.n}" data-v="tika">${tk(nv)} पढ़ें</button>`:''}<button class="btn sec" ${nv?'':'style="flex:1"'} data-a="open" data-c="${tp.c}" data-ch="${tp.ch}" data-n="${tp.n}" data-v="path">अर्थ</button></div></div>`}
-    else td=ERR[k]?errBox(ERR[k],k):`<div class="today"><div class="t-label">लोड हो रहा है…</div></div>`}
-  const P=persons().filter(a=>a.sh>=300);
-  return `<div class="home-h"><div><div class="t-label">श्रीमद्भागवत</div><h1 class="t-title">शास्त्र सिन्धु</h1></div><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div>
-  <div class="pad">${cont}
-   ${tp?`<div class="sec-t"><h2 class="t-h">आज का श्लोक</h2><span class="num">${tp.c}.${tp.ch}.${tp.n}</span></div>${td}`:''}
-   <div class="sec-t"><h2 class="t-h">आचार्य</h2><button class="btn ghost" data-a="tab" data-r="ach">सब देखें</button></div>
-   <div style="display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px">${P.map(a=>`<button data-a="go" data-r="acharya" data-id="${a.id}" style="flex:none;width:76px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;line-height:1.3;text-align:center"><span class="mono" style="width:48px;height:48px;font-size:16px">${a.m}</span>${esc(a.nm.replace(/^(परम पूज्य |श्रील |श्री )+/,''))}</button>`).join('')}</div>
-   <div class="sec-t"><h2 class="t-h">ग्रन्थ</h2><button class="btn ghost" data-a="tab" data-r="lib">सब देखें</button></div>
-   <button class="card book" style="width:100%;text-align:left" data-a="tab" data-r="lib"><span class="cov">भा</span><span><b style="font-size:17px;display:block">श्रीमद्भागवत महापुराण</b><span class="t-label">${IX.totals.chapters} अध्याय · ${n2(IX.totals.verses)} श्लोक · ${persons().filter(p=>!p.lecture&&p.id!=='bbt').length} आचार्य, प्रभुपाद और प्रवचन</span></span></button>
+      td=`<div class="st-verse t-shlok">${v.l.map(x=>esc(stripNo(x[0]))).join('<br>')}</div><div class="rule">${ic('lotus')}</div>
+      <p class="st-mean">${v.l.map(x=>esc(x[1])).join(' ')}</p>
+      <button class="st-link" data-a="open" data-c="${tp.c}" data-ch="${tp.ch}" data-n="${tp.n}" data-v="${nv?'tika':'path'}">${nv?'टीकाओं के साथ पढ़ें':'पूरा पढ़ें'}${ic('next')}</button>`}
+    else td=ERR[k]?errBox(ERR[k],k):`<div class="st-wait">लोड हो रहा है…</div>`}
+  return `<div class="st-hd"><h1 class="st-brand">शास्त्र सिन्धु</h1><span class="st-tools">${langBtn()}<button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></span></div>
+  <div class="st">${workSeg()}${cont}
+   ${tp?`<section class="st-today"><div class="st-sh"><h2 class="st-h">आज का श्लोक</h2><span class="num">${rf(tp.c,tp.ch,tp.n)}</span></div>${td}</section>`:''}
    <p class="foot-note">${MACHINE}</p>
   </div>`;
 }
+const langBtn=()=>`<button class="st-lang" data-a="lang" data-k="${UI==='hi'?'en':'hi'}" lang="${UI==='hi'?'en':'hi'}">${UI==='hi'?'English':'हिन्दी'}</button>`;
+const workSeg=()=>`<div class="seg st-wk" role="tablist" aria-label="ग्रन्थ">${[['sb','श्रीमद्भागवत'],['bg','भगवद्गीता']].map(([id,t])=>`<button role="tab" aria-selected="${WK.id===id}" class="${WK.id===id?'on':''}" data-a="work" data-k="${id}">${t}</button>`).join('')}</div>`;
 function lib(){
-  const by={};IX.chapters.forEach(x=>{(by[x.c]=by[x.c]||{ch:0,n:0});by[x.c].ch++;by[x.c].n+=x.vc});
-  const rows=[...Array(12)].map((_,i)=>{const c=i+1,b=by[c];
-    return `<button class="row${b?'':' dim'}" data-a="${b?'go':'none'}" data-r="canto" data-c="${c}" ${b?'':'aria-disabled="true"'}><span class="badge${b?' acc':''}">${c}</span><span class="nm"><b>स्कन्ध ${c}</b><small>${esc(IX.cantos[c]||'')} स्कन्ध · ${b?`${b.ch} अध्याय · ${n2(b.n)} श्लोक`:'अभी उपलब्ध नहीं'}</small></span>${b?ic('next','ch'):''}</button>`}).join('');
-  return `<div class="home-h"><h1 class="t-title">ग्रन्थ</h1></div>
-  <div class="pad"><div class="card book"><span class="cov">भा</span><span><b style="font-size:17px;display:block">श्रीमद्भागवत महापुराण</b><span class="t-label">${IX.totals.chapters} अध्याय तैयार · ${n2(IX.totals.verses)} श्लोक</span></span></div>
-  <div class="sec-t"><h2 class="t-h">स्कन्ध</h2></div>${rows}</div>`;
+  if(WK.id==='bg')return `<div class="st-hd"><h1 class="st-brand">${WK.title}</h1></div><div class="st">${workSeg()}<p class="st-ask">कौन-सा अध्याय पढ़ें?</p>${chRows(1)}</div>`;
+  const has={};IX.chapters.forEach(x=>{has[x.c]=true});
+  const all=[...Array(12)].map((_,i)=>i+1), off=all.filter(c=>!has[c]);
+  const tiles=all.map(c=>has[c]
+    ?`<button class="st-tile" data-a="go" data-r="canto" data-c="${c}"><b>${c}</b><span>${esc(IX.cantos[c]||'')}</span></button>`
+    :`<div class="st-tile off" aria-disabled="true"><b>${c}</b><span>${esc(IX.cantos[c]||'')}</span></div>`).join('');
+  return `<div class="st-hd"><h1 class="st-brand">श्रीमद्भागवत</h1></div>
+  <div class="st">${workSeg()}<p class="st-ask">कौन-सा स्कन्ध पढ़ें?</p><div class="st-grid">${tiles}</div>
+   ${off.length?`<p class="st-quiet">${ic('info')}<span>स्कन्ध ${off.join(', ')} अभी तैयार नहीं ${off.length===1?'है':'हैं'}।</span></p>`:''}
+  </div>`;
 }
-function canto(){
-  const c=S.p.c, list=IX.chapters.filter(x=>x.c===c), mx=Math.max(...IX.chapters.map(x=>nVoices(x.L)));
-  return top(`स्कन्ध ${c}`,'श्रीमद्भागवत')+`<div class="pad"><div class="mt" style="margin:0 0 6px">${ic('info')}हर अध्याय के नीचे की रेखा: उस अध्याय में कितनी टीकाएँ हैं</div>${list.map(x=>{const k=nVoices(x.L),done=(S.read[ckey(c,x.ch)]||[]).length;
-    return `<button class="row" data-a="go" data-r="chapter" data-c="${c}" data-ch="${x.ch}"><span class="badge acc">${x.ch}</span><span class="nm"><b>अध्याय ${x.ch}</b><small>${x.vc} श्लोक · ${tk(k)}${x.lec?' · प्रवचन':''}${done?` · ${done} पढ़े`:''}</small><span class="covd" aria-hidden="true">${[...Array(mx)].map((_,i)=>`<i class="${i<k?'on':''}"></i>`).join('')}</span></span>${x.rd?'<span class="chip n">पुराना मसौदा</span>':''}${ic('next','ch')}</button>`}).join('')}</div>`;
+function canto(){return top(esc(cName(S.p.c)))+`<div class="st"><p class="st-ask">कौन-सा अध्याय?</p>${chRows(S.p.c)}</div>`}
+function chRows(c){
+  const list=IX.chapters.filter(x=>x.c===c);
+  return `<div class="st-list">${list.map(x=>{
+    const done=(S.read[ckey(c,x.ch)]||[]).length, all=done>=x.vc, here=S.last&&S.last.c===c&&S.last.ch===x.ch;
+    const st=[x.rd?'पुराना हिन्दी मसौदा':'',all?'पूरा पढ़ लिया':here?`श्लोक ${S.last.n} तक पढ़ा`:done?`${done} श्लोक पढ़े`:''].filter(Boolean).join(' · ');
+    return `<button class="st-row" data-a="go" data-r="chapter" data-c="${c}" data-ch="${x.ch}"><span class="st-no${all?' done':''}">${x.ch}</span><span class="st-nm"><b>अध्याय ${x.ch}${x.t?' · '+esc(x.t):''}</b>${st?`<small>${st}</small>`:''}</span>${ic('next','ch')}</button>`}).join('')}</div>`;
 }
+const lecId=d=>Object.keys(d.L).find(id=>LAYER[id]&&LAYER[id].kind==='lecture'&&d.L[id].media)||'rgs-lecture';
 function lectures(d){
-  const L=d.L['rgs-lecture'];if(!L||!L.media)return [];
+  const L=d.L[lecId(d)];if(!L||!L.media)return [];
   const by={};for(const u of L.u)for(const [p,s] of (u.m||[]))(by[p]=by[p]||[]).push([u.r,s]);
   return Object.keys(L.media).sort((a,b)=>(+a||0)-(+b||0)||a.localeCompare(b)).map(p=>({p,id:L.media[p],l:(by[p]||[]).sort((a,b)=>a[1]-b[1])}));
 }
 function chapter(){
-  const {c,ch}=S.p, info=chInfo(c,ch), k=ckey(c,ch);
-  const t=top(`अध्याय ${ch}`,`स्कन्ध ${c} · ${info?info.vc:''} श्लोक`);
+  const {c,ch}=S.p, k=ckey(c,ch);
+  const t=top(`अध्याय ${ch}`,esc(cName(c)));
   const d=getCh(c,ch);
   if(!d)return t+(ERR[k]?errBox(ERR[k],k):loading());
-  const done=(S.read[k]||[]).length, pr=Math.round(done/d.vc*100);
-  const resume=S.last&&S.last.c===c&&S.last.ch===ch?S.last.n:1;
-  const intros=d.voices.flatMap(v=>v.lids.filter(l=>d.L[l]&&d.L[l].in).map(l=>[l,v]));
-  const lec=lectures(d), rdv=d.v.some(v=>v.rd);
-  return t+`<div class="pad">
-   <div class="card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between" class="t-label"><span>आपकी प्रगति</span><span>${done} / ${d.vc} श्लोक</span></div><div class="bar" style="margin-top:8px"><i style="width:${pr}%"></i></div>
-   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" style="flex:1" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${resume}" data-v="path">${done?'आगे पढ़ें':'पढ़ना शुरू करें'}</button><button class="btn sec" data-a="open" data-c="${c}" data-ch="${ch}" data-n="1" data-v="path">शुरू से</button></div></div>
-   <div class="mt">${ic('info')}<span>${MACHINE}${rdv?' इस अध्याय के श्लोकों का हिन्दी पुराना शब्दशः मसौदा है; नया अनुवाद बाकी है।':''}</span></div>
-   ${intros.length?`<div class="sec-t"><h2 class="t-h">अध्याय-प्रवेश</h2><span class="t-label">${intros.length===1?'1 टीका से':intros.length+' टीकाओं से'}</span></div>`+intros.map(([l,v])=>{const key='in:'+k+':'+l,open=S.open[key],segs=d.L[l].in,long=segs.reduce((a,x)=>a+x[1].length,0)>420;
-     return `<div class="sar"><div class="t-label" style="margin-bottom:6px">${esc(v.nm)} · ${esc(LAYER[l].work)}</div><div class="body${long&&!open?' clip':''}">${pairsHTML(segs)}</div>${long?`<div class="ft"><span></span><button class="btn ghost" data-a="more" data-k="${esc(key)}" aria-expanded="${!!open}">${open?'कम करें':'पूरा पढ़ें'}</button></div>`:''}</div>`}).join(''):''}
-   ${lec.length?`<div class="sec-t"><h2 class="t-h">प्रवचन</h2><span class="t-label">${lec.length} वीडियो</span></div>`+lec.map(x=>{const ns=x.l.flatMap(y=>rng(y[0]));return `<button class="lrow" style="width:100%;text-align:left" data-a="lec" data-p="${esc(x.p)}"><span class="pl">${ic('play')}</span><span class="nm"><b>प्रवचन ${esc(x.p)}</b><small>${ns.length?`श्लोक ${Math.min(...ns)}–${Math.max(...ns)} · ${x.l.length} जगह`:'पूरा वीडियो'}</small></span>${ic('next','ch')}</button>`}).join(''):''}
-   <div class="sec-t"><h2 class="t-h">श्लोक</h2><span class="t-label">${d.vc}</span></div>
-   ${d.v.map(v=>{const k2=voicesFor(d,v.n).length;return verseRow(c,ch,v,k2?'tika':'path',k2?`<span class="chip" style="align-self:center">${k2}</span>`:'')}).join('')}
+  const rd=S.read[k]||[], done=rd.length;
+  let resume=1;
+  if(S.last&&S.last.c===c&&S.last.ch===ch)resume=S.last.n;
+  else if(done&&done<d.vc)resume=(d.v.find(v=>!rd.includes(v.n))||d.v[0]).n;
+  const intros=chIntros(d), lec=lectures(d), rdv=d.v.some(v=>v.rd);
+  const who=intros.length===1?esc(intros[0][1].nm)+' के शब्दों में':intros.length+' आचार्यों के शब्दों में';
+  return t+`<div class="st">
+   <button class="btn wide st-big" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${resume}" data-v="path">${done?`आगे पढ़ें · श्लोक ${resume}`:'पढ़ना शुरू करें'}</button>
+   ${done?`<button class="st-link st-mid" data-a="open" data-c="${c}" data-ch="${ch}" data-n="1" data-v="path">शुरू से पढ़ें</button>`:''}
+   ${rdv?`<p class="st-quiet">${ic('info')}<span>इस अध्याय के श्लोकों का हिन्दी पुराना शब्दशः मसौदा है; नया अनुवाद बाकी है।</span></p>`:''}
+   ${intros.length||lec.length?`<div class="st-list st-more">${intros.length?`<button class="st-row" data-a="intros"><span class="st-ic">${ic('book')}</span><span class="st-nm"><b>अध्याय का परिचय</b><small>${who}</small></span>${ic('next','ch')}</button>`:''}${lec.length?`<button class="st-row" data-a="lecs"><span class="st-ic pl">${ic('play')}</span><span class="st-nm"><b>प्रवचन सुनें</b><small>${lec.length} वीडियो</small></span>${ic('next','ch')}</button>`:''}</div>`:''}
+   <h2 class="st-h st-gap">श्लोक</h2>
+   ${d.v.map(v=>verseRow(c,ch,v,voicesFor(d,v.n).length?'tika':'path')).join('')}
+   <p class="foot-note">${MACHINE}</p>
   </div>`;
+}
+const chIntros=d=>d.voices.flatMap(v=>v.lids.filter(l=>d.L[l]&&d.L[l].in).map(l=>[l,v]));
+function introSheet(){
+  const d=CH.get(ckey(S.p.c,S.p.ch));if(!d)return;
+  sheet(`<h3>अध्याय ${S.p.ch} का परिचय</h3>${chIntros(d).map(([l,v])=>`<div class="st-intro"><div class="st-who"><span class="mono">${esc(v.m)}</span><span><b>${esc(v.nm)}</b><small>${esc(LAYER[l].work)}</small></span></div>${pairsHTML(d.L[l].in)}</div>`).join('')}
+  <button class="btn wide sec" data-a="close">बन्द करें</button>`);
+}
+function lecsSheet(){
+  const d=CH.get(ckey(S.p.c,S.p.ch));if(!d)return;
+  sheet(`<h3>प्रवचन</h3><div class="t-label" style="margin:-8px 0 8px">${esc(LAYER[lecId(d)].person)}</div>${lectures(d).map(x=>{const ns=x.l.flatMap(y=>rng(y[0]));return `<button class="lrow" style="width:100%;text-align:left" data-a="lec" data-p="${esc(x.p)}"><span class="pl">${ic('play')}</span><span class="nm"><b>प्रवचन ${esc(x.p)}</b><small>${ns.length?`श्लोक ${Math.min(...ns)}–${Math.max(...ns)}`:'पूरा वीडियो'}</small></span>${ic('next','ch')}</button>`}).join('')}
+  <button class="btn wide sec" data-a="close" style="margin-top:14px">बन्द करें</button>`);
 }
 function lecSheet(p){
   const d=CH.get(ckey(S.p.c,S.p.ch));if(!d)return;
   const x=lectures(d).find(y=>y.p===p);if(!x)return;
-  const who=LAYER['rgs-lecture'].person;
+  const who=LAYER[lecId(d)].person;
   sheet(`<h3>प्रवचन ${esc(p)}</h3><div class="t-label" style="margin:-8px 0 8px">${esc(who)} · हर श्लोक पर वीडियो में कहाँ से सुनें</div>
   <a class="yt" href="${ytUrl(x.id,0)}" target="_blank" rel="noopener">${ic('play')}पूरा वीडियो खोलें</a>
-  ${x.l.map(([r,s])=>{const n=rng(r)[0];return `<div class="tl"><a href="${ytUrl(x.id,s)}" target="_blank" rel="noopener">${fmt(s)}</a><span style="flex:1">श्लोक ${esc(r.replace('-','–'))}</span><button class="btn ghost" data-a="open" data-c="${S.p.c}" data-ch="${S.p.ch}" data-n="${n}" data-v="tika" data-vid="rgs-lecture">पढ़ें</button></div>`}).join('')}
+  ${x.l.map(([r,s])=>{const n=rng(r)[0];return `<div class="tl"><a href="${ytUrl(x.id,s)}" target="_blank" rel="noopener">${fmt(s)}</a><span style="flex:1">श्लोक ${esc(r.replace('-','–'))}</span><button class="btn ghost" data-a="open" data-c="${S.p.c}" data-ch="${S.p.ch}" data-n="${n}" data-v="tika" data-vid="${lecId(d)}">पढ़ें</button></div>`}).join('')}
   <button class="btn wide sec" data-a="close" style="margin-top:14px">बन्द करें</button>`);
 }
 function achList(){
-  const tot=IX.totals.verses;
-  return `<div class="home-h"><h1 class="t-title">आचार्य</h1></div><div class="pad"><div class="mt" style="margin:0 0 4px">${ic('info')}<span>इस ऐप के ${n2(tot)} श्लोकों में किसकी टीका कितने श्लोकों पर है</span></div>
-  ${persons().map(a=>`<button class="row" data-a="go" data-r="acharya" data-id="${a.id}"><span class="mono">${a.m}</span><span class="nm"><b>${esc(a.nm)}</b><small>${esc(a.wk)}${a.sc?' · '+esc(a.sc):''}</small><span class="bar" style="margin-top:6px;display:block"><i style="width:${Math.round(a.sh/tot*100)}%"></i></span></span><span class="t-label" style="text-align:right;min-width:52px">${n2(a.sh)}<br>श्लोक</span></button>`).join('')}</div>`;
+  return `<div class="st-hd"><h1 class="st-brand">आचार्य</h1></div><div class="st"><p class="st-ask">किसकी टीका पढ़ें?</p><div class="st-list">
+  ${persons().map(a=>`<button class="st-row" data-a="go" data-r="acharya" data-id="${a.id}"><span class="mono st-mono">${a.m}</span><span class="st-nm"><b>${esc(a.nm)}</b><small>${esc(a.wk)}</small></span>${ic('next','ch')}</button>`).join('')}</div></div>`;
 }
 function acharya(){
   const all=persons(), a=all.find(x=>x.id===S.p.id)||all[0];
-  const chs=IX.chapters.filter(x=>x.L.some(l=>a.layers.includes(l)));
-  return top(esc(a.nm.replace(/^(परम पूज्य |श्रील |श्री )+/,'')),a.lecture?'प्रवचन':'आचार्य')+`<div class="pad"><div class="card prof"><span class="mono">${a.m}</span><div class="t-h">${esc(a.nm)}</div><div class="t-label" style="margin-top:2px">${esc(a.wk)}</div></div>
-  <dl class="kv card" style="padding:14px 16px;margin-top:12px">
-   ${a.sc?`<dt>सम्प्रदाय</dt><dd>${esc(a.sc)}</dd>`:''}
-   <dt>मूल भाषा</dt><dd>${esc(a.lang)}</dd>
-   <dt>हिन्दी</dt><dd>${a.lecture?'प्रवचन का सार, मशीन से (जाँच बाकी)':'भावानुवाद, मशीन से (जाँच बाकी)'}</dd>
-   <dt>उपलब्ध</dt><dd>${n2(a.sh)} श्लोक, ${a.ch} अध्याय</dd>
-   ${a.sar?`<dt>अध्याय-प्रवेश</dt><dd>${a.sar} अध्यायों में</dd>`:''}
-  </dl>
-  <div class="sec-t"><h2 class="t-h">इनकी टीका पढ़ें</h2><span class="t-label">${chs.length} अध्याय</span></div>
-  <div class="chs">${chs.map(x=>{const vid=a.id==='bbt'?'bbt':(a.layers.find(l=>x.L.includes(l)));return `<button class="btn sec" data-a="openv" data-c="${x.c}" data-ch="${x.ch}" data-vid="${vid}">${x.c}.${x.ch}</button>`}).join('')}</div>
+  const by={};IX.chapters.filter(x=>x.L.some(l=>a.layers.includes(l))).forEach(x=>(by[x.c]=by[x.c]||[]).push(x));
+  return top(esc(a.nm.replace(/^(परम पूज्य |श्रील |श्री )+/,'')),a.lecture?'प्रवचन':'आचार्य')+`<div class="st">
+   <div class="st-prof"><span class="mono">${a.m}</span><h1>${esc(a.nm)}</h1><p>${esc(a.wk)}${a.sc?'<br>'+esc(a.sc):''}</p></div>
+   <p class="st-quiet">${ic('info')}<span>${a.lecture?'मूल हिन्दी प्रवचन; यहाँ उसका सार, मशीन से बना, अभी जाँचा नहीं गया।':a.lang==='हिन्दी'?'प्रकाशित हिन्दी अनुवाद, जैसा छपा है।':'मूल '+esc(a.lang)+'; यहाँ हिन्दी भावानुवाद, मशीन से बना, अभी जाँचा नहीं गया।'}</span></p>
+   <h2 class="st-h st-gap">${a.lecture?'इनके प्रवचन':'इनकी टीका'} पढ़ें</h2>
+   ${Object.keys(by).map(Number).sort((x,y)=>x-y).map(c=>`<div class="st-cg"><div class="st-k">${esc(cName(c))}, अध्याय</div><div class="st-nums">${by[c].map(x=>{const vid=a.id==='bbt'?'bbt':a.layers.find(l=>x.L.includes(l));return `<button data-a="openv" data-c="${x.c}" data-ch="${x.ch}" data-vid="${vid}" aria-label="${esc(cName(x.c))}, अध्याय ${x.ch}">${x.ch}</button>`}).join('')}</div></div>`).join('')}
   </div>`;
 }
 function me(){
   const notes=Object.entries(S.notes).filter(([,v])=>v&&v.trim());
-  const list=S.saved.slice();
-  const row=(key,extra='')=>{const [c,ch,n]=key.split('.').map(Number),s=S.snip[key]||['',''];return `<button class="sl" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${n}" data-v="path"><span class="n" style="width:auto;min-width:30px">${key}</span><span class="x"><span class="a">${esc(s[0])}</span>${extra||`<span class="b">${esc(s[1])}</span>`}</span></button>`};
-  return `<div class="home-h"><h1 class="t-title">मेरा</h1><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div><div class="pad">
-   <div class="stats"><div class="card"><b>${readCount()}</b><span>श्लोक पढ़े</span></div><div class="card"><b>${streak()}</b><span>दिन लगातार</span></div><div class="card"><b>${list.length}</b><span>सहेजे श्लोक</span></div><div class="card"><b>${notes.length}</b><span>मेरे मनन</span></div></div>
-   <button class="card row" style="margin-top:12px;padding:12px 14px" data-a="lvl"><span class="nm"><b>पढ़ने का स्तर: ${LV[S.lvl].t}</b><small>${LV[S.lvl].d}</small></span>${ic('next','ch')}</button>
-   <div class="sec-t"><h2 class="t-h">सहेजे श्लोक</h2></div>
-   ${list.length?list.map(k=>row(k)).join(''):`<div class="empty"><b>अभी कुछ सहेजा नहीं</b><p>पढ़ते समय ऊपर निशान बटन से श्लोक सहेजें।</p></div>`}
-   <div class="sec-t"><h2 class="t-h">मेरे मनन</h2></div>
-   ${notes.length?notes.map(([k,tx])=>row(k,`<span class="b" style="white-space:normal">${esc(tx)}</span>`)).join(''):`<div class="empty"><b>अभी कोई मनन नहीं</b><p>पढ़ते समय कलम बटन से अपने विचार लिखें।</p></div>`}
+  const list=S.saved.slice(), rc=readCount(), sk=streak();
+  const row=(key,extra='')=>{const [c,ch,n]=key.split('.').map(Number),s=S.snip[key]||['',''];return `<button class="sl" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${n}" data-v="path"><span class="n" style="width:auto;min-width:30px">${rfk(key)}</span><span class="x"><span class="a">${esc(s[0])}</span>${extra||`<span class="b">${esc(s[1])}</span>`}</span></button>`};
+  return `<div class="st-hd"><h1 class="st-brand">मेरा</h1><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div><div class="st">
+   ${rc?`<p class="st-sum">अब तक <b>${rc}</b> श्लोक पढ़े${sk?` · <b>${sk}</b> दिन लगातार`:''}</p>`:''}
+   <button class="st-row st-box" data-a="lvl"><span class="st-nm"><b>पढ़ने का स्तर: ${LV[S.lvl].t}</b><small>${LV[S.lvl].d}</small></span>${ic('next','ch')}</button>
+   <h2 class="st-h st-gap">सहेजे श्लोक</h2>
+   ${list.length?list.map(k=>row(k)).join(''):`<p class="st-hint">पढ़ते समय ऊपर निशान ${ic('mark')} दबाकर श्लोक सहेजें।</p>`}
+   <h2 class="st-h st-gap">मेरे मनन</h2>
+   ${notes.length?notes.map(([k,tx])=>row(k,`<span class="b" style="white-space:normal">${esc(tx)}</span>`)).join(''):`<p class="st-hint">पढ़ते समय कलम ${ic('pen')} दबाकर अपने विचार लिखें।</p>`}
    <p class="foot-note">सहेजे श्लोक, मनन और प्रगति केवल इसी फ़ोन पर रहते हैं।</p>
   </div>`;
 }
 function welcome(){
-  return `<div class="wel"><div class="art">${ic('lotus')}</div><h1>शास्त्र सिन्धु</h1><p class="lead">श्रीमद्भागवत का हर श्लोक, अनेक आचार्यों की टीका के साथ, एक ही जगह।</p>
+  return `<div class="wel"><div class="wel-lang">${langBtn()}</div><div class="art">${ic('lotus')}</div><h1>शास्त्र सिन्धु</h1><p class="lead">श्रीमद्भागवत का हर श्लोक, अनेक आचार्यों की टीका के साथ, एक ही जगह।</p>
    <div class="t-h" style="margin-bottom:10px;font-size:16px">आप किस तरह पढ़ना चाहेंगे?</div>
    <div role="radiogroup" aria-label="पढ़ने का स्तर">${Object.entries(LV).map(([k,l])=>`<button class="opt" role="radio" aria-checked="${S.lvl===k}" data-a="setlvl" data-k="${k}"><span class="rd"></span><span><b>${l.t}</b><small>${l.d}</small></span></button>`).join('')}</div>
    <div class="t-label" style="text-align:center;margin:4px 0 14px">इसे बाद में सेटिंग में कभी भी बदल सकते हैं</div>
@@ -560,9 +620,9 @@ function setLevel(k){S.lvl=k;S.orig=LV[k].orig;S.lay=LV[k].lay;save()}
 function search(){
   const hasCh=!!(S.last&&chInfo(S.last.c,S.last.ch));
   if(!hasCh)S.qs='all';
-  return `<div class="home-h"><h1 class="t-title">खोज</h1></div><div class="pad">
+  return `<div class="st-hd"><h1 class="st-brand">खोज</h1></div><div class="pad">
    <label class="field">${ic('search')}<input id="q" value="${esc(S.q)}" placeholder="शब्द लिखें: भक्ति, नारायण, माया…" aria-label="खोजें" autocomplete="off"></label>
-   <div class="seg" style="margin-top:10px">${hasCh?`<button class="${S.qs==='ch'?'on':''}" data-a="qs" data-k="ch">अध्याय ${S.last.c}.${S.last.ch} में</button>`:''}<button class="${S.qs==='all'?'on':''}" data-a="qs" data-k="all">सभी श्लोकों में</button></div>
+   <div class="seg" style="margin-top:10px">${hasCh?`<button class="${S.qs==='ch'?'on':''}" data-a="qs" data-k="ch">अध्याय ${rf(S.last.c,S.last.ch)} में</button>`:''}<button class="${S.qs==='all'?'on':''}" data-a="qs" data-k="all">सभी श्लोकों में</button></div>
    <div class="mt">${ic('info')}<span>${S.qs==='ch'?'इस अध्याय के श्लोक, अर्थ और सभी टीकाएँ':'सभी अध्यायों के श्लोक (संस्कृत) और उनका हिन्दी अर्थ'}</span></div>
    <div id="res" style="margin-top:8px"></div></div>`;
 }
@@ -579,17 +639,17 @@ function doSearch(){
     d.voices.forEach(vo=>vo.lids.forEach(l=>(d.L[l]?d.L[l].u:[]).forEach(u=>{const t=u.s.map(x=>x[1]).join(' ');if(t.includes(q))out.push({c,ch,n:u.a,w:vo.nm+(vo.lids.length>1?'':' · '+vo.wk),v:'tika',vid:vo.id,t:snip(t,q,re)})})));
   }else{
     if(!SHL){box.innerHTML=SHLERR?errBox(SHLERR,'shloks'):loading();
-      if(!SHLPEND&&!SHLERR){SHLPEND=true;getJSON('data/shloks.json').then(x=>{SHL=x}).catch(e=>{console.error(e);SHLERR=String(e.message||e)}).finally(()=>{SHLPEND=false;if(S.r==='search')doSearch()})}
+      if(!SHLPEND&&!SHLERR){SHLPEND=true;getJSON(WK.data+'shloks.json').then(x=>{SHL=x}).catch(e=>{console.error(e);SHLERR=String(e.message||e)}).finally(()=>{SHLPEND=false;if(S.r==='search')doSearch()})}
       return}
     for(const [c,ch,n,sa,hi] of SHL){if(hi.includes(q))out.push({c,ch,n,w:'अर्थ',v:'path',t:snip(hi,q,re)});else if(sa.includes(q))out.push({c,ch,n,w:'श्लोक',v:'path',t:snip(sa,q,re)});if(out.length>=200)break}
   }
-  box.innerHTML=`<div class="t-label" style="margin:8px 0">${out.length>=200?'200+':out.length} परिणाम${out.length>60?' · पहले 60':''}</div>`+out.slice(0,60).map(o=>`<button class="res" data-a="open" data-c="${o.c}" data-ch="${o.ch}" data-n="${o.n}" data-v="${o.v}" data-vid="${o.vid||''}"><span class="t-label">${o.c}.${o.ch}.${o.n} · ${esc(o.w)}</span><span class="q">${o.t}</span></button>`).join('');
+  box.innerHTML=`<div class="t-label" style="margin:8px 0">${out.length>=200?'200+':out.length} परिणाम${out.length>60?' · पहले 60':''}</div>`+out.slice(0,60).map(o=>`<button class="res" data-a="open" data-c="${o.c}" data-ch="${o.ch}" data-n="${o.n}" data-v="${o.v}" data-vid="${o.vid||''}"><span class="t-label">${rf(o.c,o.ch,o.n)} · ${esc(o.w)}</span><span class="q">${o.t}</span></button>`).join('');
 }
 
 /* ---------- reader ---------- */
 function readHead(d){
   const {c,ch}=S.p,on=S.saved.includes(vk(c,ch,S.n));
-  return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="वापस">${ic('back')}</button><div class="tt">श्रीमद्भागवत ${c}.${ch}<small>${S.view==='path'?'मूल + अर्थ':'श्लोक '+S.n+' की टीकाएँ'}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="श्लोक सहेजें" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="मनन लिखें">${ic('pen')}</button><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div>
+  return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="वापस">${ic('back')}</button><div class="tt">${WK.title} ${rf(c,ch)}<small>${S.view==='path'?'मूल + अर्थ':'श्लोक '+S.n+' की टीकाएँ'}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="श्लोक सहेजें" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="मनन लिखें">${ic('pen')}</button><button class="ib" data-a="aa" aria-label="पढ़ने की सेटिंग">${ic('aa')}</button></div>
   <div class="rvt"><div class="seg" role="tablist" aria-label="दृश्य"><button role="tab" aria-selected="${S.view==='path'}" class="${S.view==='path'?'on':''}" data-a="view" data-v="path">मूल + अर्थ</button><button role="tab" aria-selected="${S.view==='tika'}" class="${S.view==='tika'?'on':''}" data-a="view" data-v="tika">टीका</button></div>${S.view==='tika'&&d?ddButton(d):''}</div></div>`;
 }
 function shlokBody(v){
@@ -600,7 +660,7 @@ function pathView(d){
   const {c,ch}=S.p;
   return `<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${MACHINE}</span></div>`+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
    return `<section class="vs${v.n===S.n?' cur':''}" id="s${v.n}" data-n="${v.n}">
-    <div class="hd"><span class="num">${c}.${ch}.${v.n}</span><span>${v.rd?'<span class="chip n">पुराना मसौदा</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
+    <div class="hd"><span class="num">${rf(c,ch,v.n)}</span><span>${v.rd?'<span class="chip n">पुराना मसौदा</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
     ${v.sp?`<div class="sp">${esc(v.sp)}</div>`:''}
     ${shlokBody(v)}
     ${nt?`<div class="note" style="margin:12px 0 0">${esc(nt)}</div>`:''}
@@ -609,7 +669,7 @@ function pathView(d){
 }
 function nextChBtn(){
   const i=IX.chapters.findIndex(x=>x.c===S.p.c&&x.ch===S.p.ch),nx=IX.chapters[i+1];
-  return nx?`<button class="btn sec wide" data-a="go" data-r="chapter" data-c="${nx.c}" data-ch="${nx.ch}">अगला अध्याय: ${nx.c}.${nx.ch} ${ic('next')}</button>`:'';
+  return nx?`<button class="btn sec wide" data-a="go" data-r="chapter" data-c="${nx.c}" data-ch="${nx.ch}">अगला अध्याय: ${rf(nx.c,nx.ch)} ${ic('next')}</button>`:'';
 }
 function paras(segs,sa=true){
   if(!(S.orig&&sa))return segs.map(x=>`<p>${esc(x[1])}</p>`).join('');
@@ -633,7 +693,7 @@ function voiceCard(d,vo,full){
     const many=vo.u.length>1, L=d.L[vo.id];
     body=vo.u.map(u=>rgLabel(u,many,vo.g==='l')+paras(u.s)).join('');
     if(L.cl&&vo.u.some(u=>u.b===d.vc))body+=`<div class="sub">समापन</div>`+paras(L.cl);
-    if(vo.id==='rgs-lecture'){const M=L.media||{};media=vo.u.flatMap(u=>(u.m||[]).map(([p,s])=>M[p]?`<a class="yt" href="${ytUrl(M[p],s)}" target="_blank" rel="noopener">${ic('play')}प्रवचन ${esc(p)} · ${fmt(s)} से</a>`:'')).join('')}
+    if(LAYER[vo.id]&&LAYER[vo.id].kind==='lecture'){const M=L.media||{};media=vo.u.flatMap(u=>(u.m||[]).map(([p,s])=>M[p]?`<a class="yt" href="${ytUrl(M[p],s)}" target="_blank" rel="noopener">${ic('play')}प्रवचन ${esc(p)} · ${fmt(s)} से</a>`:'')).join('')}
   }
   const long=vo.len>650, sub=[vo.wk,vo.sc].filter(Boolean).join(' · '), rd=vo.lids.some(l=>d.L[l]&&d.L[l].rd);
   return `<section class="vc" id="v-${vo.id}">
@@ -657,13 +717,13 @@ function ddButton(d){
 function noteHTML(key){const tx=S.notes[key];return tx&&tx.trim()?`<div class="note"><div class="t-label"><span>मेरा मनन</span><button class="btn ghost" style="min-height:32px" data-a="note">बदलें</button></div>${esc(tx)}</div>`:''}
 function noteSheet(){
   const key=vk(S.p.c,S.p.ch,S.n);
-  sheet(`<h3>मनन · श्लोक ${key}</h3><div class="t-label" style="margin:-8px 0 10px">इस श्लोक पर आपके विचार, केवल आपके लिए</div><textarea id="nt" aria-label="मनन">${esc(S.notes[key]||'')}</textarea><div style="display:flex;gap:8px;margin-top:12px">${S.notes[key]?'<button class="btn sec" data-a="delnote">हटाएँ</button>':''}<button class="btn" style="flex:1" data-a="savenote">सहेजें</button></div>`);
+  sheet(`<h3>मनन · श्लोक ${rfk(key)}</h3><div class="t-label" style="margin:-8px 0 10px">इस श्लोक पर आपके विचार, केवल आपके लिए</div><textarea id="nt" aria-label="मनन">${esc(S.notes[key]||'')}</textarea><div style="display:flex;gap:8px;margin-top:12px">${S.notes[key]?'<button class="btn sec" data-a="delnote">हटाएँ</button>':''}<button class="btn" style="flex:1" data-a="savenote">सहेजें</button></div>`);
   setTimeout(()=>document.getElementById('nt')?.focus(),30);
 }
 function tikaView(d){
   const {c,ch}=S.p,v=d.v[S.n-1],vs=voicesFor(d,S.n),key=vk(c,ch,v.n);
   markRead(c,ch,S.n,v.l[0][0]);
-  let h=`<div class="shk"><div class="hd"><span class="num">${key}</span>${v.sp?`<span class="t-label">${esc(v.sp)}</span>`:''}</div>
+  let h=`<div class="shk"><div class="hd"><span class="num">${rfk(key)}</span>${v.sp?`<span class="t-label">${esc(v.sp)}</span>`:''}</div>
     <div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>
     <div class="t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>${v.rd?'<span class="chip n">पुराना मसौदा</span>':''}</span><button class="cpy" data-a="copy">${ic('copy')}कॉपी करें</button></div></div>${noteHTML(key)}`;
   if(!vs.length){
@@ -695,6 +755,8 @@ function rbar(){
 const headH=()=>{const h=view.querySelector('.stick');return h?h.offsetHeight:0};
 function afterRead(){
   if(S.r!=='read')return;
+  // मूल + अर्थ: the verse brought into view by ‹ ›, the verse picker or a link counts as read too (before, only scrolling did)
+  if(S.view==='path'){const dv=CH.get(ckey(S.p.c,S.p.ch));if(dv&&dv.v[S.n-1])markRead(S.p.c,S.p.ch,S.n,dv.v[S.n-1].l[0][0])}
   if(S.view==='path'){const el=document.getElementById('s'+S.n);view.scrollTop=el&&S.n!==1?el.offsetTop-headH():0}else view.scrollTop=0;
   if(S.p.vid){const el=document.getElementById('v-'+S.p.vid);if(el){view.scrollTop=el.offsetTop-headH()-10;S.p.vid=''}}
 }
@@ -718,6 +780,7 @@ function closeSheet(){scr.querySelectorAll('.scrim').forEach(x=>x.remove())}
 function aaSheet(){
   const pal=[['kumkum','कुमकुम','#8C1D2F'],['kesar','केसर','#A1450E'],['shyam','श्याम','#263F7A']];
   sheet(`<h3>पढ़ने की सेटिंग</h3>
+  <div class="set"><div class="lb"><b>भाषा / Language</b></div><div class="seg">${[['hi','हिन्दी'],['en','English']].map(([k,t])=>`<button class="${UI===k?'on':''}" data-a="lang" data-k="${k}" lang="${k}">${t}</button>`).join('')}</div></div>
   <div class="set"><div class="lb"><b>अक्षर का आकार</b><span class="t-label" id="fsv">${Math.round(S.fs*100)}%</span></div><input type="range" id="fs" min="0.9" max="1.3" step="0.05" value="${S.fs}" aria-label="अक्षर का आकार"><div class="t-shlok" style="text-align:center">कृष्णोपासनलालसः</div></div>
   <div class="set"><div class="lb"><b>रंग</b></div><div class="pals" role="radiogroup" aria-label="रंग">${pal.map(([k,t,c])=>`<button role="radio" aria-checked="${S.pal===k}" data-a="pal" data-k="${k}"><i style="background:${c}"></i>${t}</button>`).join('')}</div></div>
   <div class="set"><div class="lb"><b>दिन / रात</b></div><div class="seg">${[['auto','फ़ोन जैसा'],['light','दिन'],['dark','रात']].map(([k,t])=>`<button class="${S.theme===k?'on':''}" data-a="theme" data-k="${k}">${t}</button>`).join('')}</div></div>
@@ -754,6 +817,8 @@ document.addEventListener('click',e=>{
   switch(a){
    case 'back':back();break;
    case 'tab':S.hist=[];go(d.r,{},false);break;
+   case 'work':setWork(d.k);break;
+   case 'lang':setLang(d.k);break;
    case 'go':go(d.r,{c:+d.c||0,ch:+d.ch||0,id:d.id||''});break;
    case 'none':break;
    case 'retry':if(d.k==='index'){bootIndex();render()}else if(d.k==='shloks'){SHLERR=null;doSearch()}else{delete ERR[d.k];rerender(false);if(S.r==='read')afterRead()}break;
@@ -780,13 +845,15 @@ document.addEventListener('click',e=>{
      else closeDD();
      break}
    case 'pick':S.voice=d.vid;render();view.scrollTop=0;break;
+   case 'intros':introSheet();break;
+   case 'lecs':lecsSheet();break;
    case 'lec':lecSheet(d.p);break;
    case 'note':noteSheet();break;
    case 'savenote':{const key=vk(S.p.c,S.p.ch,S.n),v=document.getElementById('nt').value.trim();
      if(v){S.notes[key]=v;const dv=CH.get(ckey(S.p.c,S.p.ch));if(dv){const x=dv.v[S.n-1];S.snip[key]=[x.l[0][0],x.l[0][1]]}}else delete S.notes[key];
      save();closeSheet();rerender();toast(v?'मनन सहेजा गया':'मनन हटाया गया');break}
    case 'delnote':delete S.notes[vk(S.p.c,S.p.ch,S.n)];save();closeSheet();rerender();toast('मनन हटाया गया');break;
-   case 'copy':{const dv=CH.get(ckey(S.p.c,S.p.ch));if(!dv)break;const v=dv.v[S.n-1];copyText(v.l.map(x=>x[0]).join('\n')+'\n\n'+v.l.map(x=>x[1]).join(' ')+'\n— श्रीमद्भागवत '+vk(S.p.c,S.p.ch,v.n));break}
+   case 'copy':{const dv=CH.get(ckey(S.p.c,S.p.ch));if(!dv)break;const v=dv.v[S.n-1];copyText(v.l.map(x=>x[0]).join('\n')+'\n\n'+v.l.map(x=>x[1]).join(' ')+'\n— '+WK.title+' '+rf(S.p.c,S.p.ch,v.n));break}
    case 'setlvl':setLevel(d.k);render();break;
    case 'setlvl2':setLevel(d.k);lvlSheet();rerender();break;
    case 'lvl':lvlSheet();break;
