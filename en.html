@@ -586,7 +586,7 @@ function acharya(){
   const by={};IX.chapters.filter(x=>x.L.some(l=>a.layers.includes(l))).forEach(x=>(by[x.c]=by[x.c]||[]).push(x));
   return top(esc(a.nm.replace(/^(Śrīla |Śrī |H\.H\. )+/,'')),a.lecture?'Lectures':'Ācārya')+`<div class="st">
    <div class="st-prof"><span class="mono">${a.m}</span><h1>${esc(a.nm)}</h1><p>${esc(a.wk)}${a.sc?'<br>'+esc(a.sc):''}</p></div>
-   <p class="st-quiet">${ic('info')}<span>${a.lecture?'A summary of the lectures, machine-made, not yet checked.':a.lang==='English'?'In the original English.':a.lang==='Hindi'?'The published Hindi translation, as printed.':'Original in '+esc(a.lang)+'; here in English, machine-made, not yet checked.'}</span></p>
+   <p class="st-quiet">${ic('info')}<span>${a.lecture?'A summary of the lectures, machine-made, not yet checked.':a.lang==='English'?'The published English translation, as printed.':a.lang==='Hindi'?'The published Hindi translation, as printed.':'Original in '+esc(a.lang)+'; here in English, machine-made, not yet checked.'}</span></p>
    <h2 class="st-h st-gap">Read ${a.lecture?'the lectures':'the commentary'}</h2>
    ${Object.keys(by).map(Number).sort((x,y)=>x-y).map(c=>`<div class="st-cg"><div class="st-k">${esc(cName(c))}, chapters</div><div class="st-nums">${by[c].map(x=>{const vid=a.id==='bbt'?'bbt':a.layers.find(l=>x.L.includes(l));return `<button data-a="openv" data-c="${x.c}" data-ch="${x.ch}" data-vid="${vid}" aria-label="${esc(cName(x.c))}, chapter ${x.ch}">${x.ch}</button>`}).join('')}</div></div>`).join('')}
   </div>`;
