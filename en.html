@@ -127,6 +127,13 @@ input[type=range]{width:100%;accent-color:var(--acc);min-height:32px}
 .sk{text-align:center}
 .sk span{display:block}
 .vs .mn{margin-top:12px}
+details.syn{margin:10px 0 0;color:var(--ink2)}
+details.syn summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px;font:500 15px/1.4 var(--f-read);color:var(--acc);list-style:none}
+details.syn summary::-webkit-details-marker{display:none}
+details.syn summary::after{content:'▾'}
+details.syn[open] summary::after{content:'▴'}
+details.syn p{margin:2px 0 0;font-size:calc(var(--fs)*15.5px);line-height:1.7;overflow-wrap:break-word}
+details.syn b{font-weight:500;color:var(--acc)}
 .pair{margin-bottom:12px;padding-left:12px;border-left:2px solid var(--line2)}
 .pair .t-shlok{display:block;line-height:1.7;margin-bottom:2px}
 .pair .t-mean{display:block;color:var(--ink2);font-size:calc(var(--fs)*15.5px)}
@@ -652,13 +659,26 @@ function readHead(d){
   return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="tt">${WK.title} ${rf(c,ch)}<small>${S.view==='path'?'Verse + meaning':'Commentaries on text '+S.n}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="Save the verse" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="Write a reflection">${ic('pen')}</button><button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></div>
   <div class="rvt"><div class="seg" role="tablist" aria-label="View"><button role="tab" aria-selected="${S.view==='path'}" class="${S.view==='path'?'on':''}" data-a="view" data-v="path">Verse + meaning</button><button role="tab" aria-selected="${S.view==='tika'}" class="${S.view==='tika'?'on':''}" data-a="view" data-v="tika">Commentary</button></div>${S.view==='tika'&&d?ddButton(d):''}</div></div>`;
 }
+// 12-23: word meanings (शब्दार्थ) from BBT's printed Hindi, folded under the verse
+function synHtml(v){
+  if(!v.w)return '';
+  return `<details class="syn"><summary>Word for word</summary><p>${v.w.split(/;\s*/).filter(Boolean).map(x=>{const i=x.indexOf('—');
+    return i>0?`<b>${esc(x.slice(0,i))}</b>—${esc(x.slice(i+1))}`:esc(x)}).join('; ')}</p></details>`;
+}
 function shlokBody(v){
-  if(S.lay==='line')return `<div>${v.l.map(x=>`<div class="pair"><span class="t-shlok">${esc(x[0])}</span><span class="t-mean">${esc(x[1])}</span></div>`).join('')}</div>`;
-  return `<div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div><div class="rule">${ic('lotus')}</div><div class="mn t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div>`;
+  if(S.lay==='line')return `<div>${v.l.map(x=>`<div class="pair"><span class="t-shlok">${esc(x[0])}</span><span class="t-mean">${esc(x[1])}</span></div>`).join('')}</div>${synHtml(v)}`;
+  return `<div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>${synHtml(v)}<div class="rule">${ic('lotus')}</div><div class="mn t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div>`;
+}
+// what the Hindi of a chapter is: BBT's printed Hindi for the verse meanings where the chapter has it
+function machineNote(d){
+  const p=d&&d.v?d.v.filter(v=>v.vp).length:0;
+  if(!p)return MACHINE;
+  return p===d.v.length?'Verse meanings, word meanings and Prabhupāda’s purports are BBT’s own; the rest is machine-made, not yet checked.'
+    :`${p} verse meanings and word meanings are BBT’s own; the rest is machine-made, not yet checked.`;
 }
 function pathView(d){
   const {c,ch}=S.p;
-  return `<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${MACHINE}</span></div>`+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
+  return `<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${machineNote(d)}</span></div>`+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
    return `<section class="vs${v.n===S.n?' cur':''}" id="s${v.n}" data-n="${v.n}">
     <div class="hd"><span class="num">${rf(c,ch,v.n)}</span><span>${v.rd?'<span class="chip n">old draft</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
     ${v.sp?`<div class="sp">${esc(v.sp)}</div>`:''}
