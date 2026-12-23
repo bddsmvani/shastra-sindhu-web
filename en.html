@@ -298,6 +298,20 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--t
 .offl i b{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
 .a2hs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));z-index:60;width:min(92vw,400px);background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:14px;padding:12px 40px 12px 14px;font:400 14px/1.45 var(--f-ui);box-shadow:0 8px 24px rgba(0,0,0,.16)}
 .a2hs.up{bottom:auto;top:calc(env(safe-area-inset-top) + 10px)}.a2hs b{font-weight:600}.a2hs button{position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;background:none;color:var(--ink3);font-size:20px;line-height:1;cursor:pointer}
+
+/* 12-23 the user: the bar on top, the double tap, the swipe */
+.crumbs{display:flex;align-items:center;gap:0;overflow-x:auto;scrollbar-width:none;padding:0 8px 6px;background:var(--paper);white-space:nowrap}
+.crumbs::-webkit-scrollbar{display:none}
+.crumbs button{border:0;background:none;color:var(--acc);font:600 14px/1 var(--f-ui);padding:9px 7px;min-height:38px;border-radius:10px;flex:none;cursor:pointer}
+.crumbs button[aria-current="page"]{color:var(--ink);background:var(--card)}
+.crumbs .sep{color:var(--ink2);opacity:.6;flex:none;font-size:15px}
+.st-hd+.crumbs{padding-top:2px}
+.vc .body{touch-action:manipulation}
+@keyframes ss-in-l{from{transform:translateX(36px);opacity:.25}to{transform:none;opacity:1}}
+@keyframes ss-in-r{from{transform:translateX(-36px);opacity:.25}to{transform:none;opacity:1}}
+#view.anim-l>:not(.stick){animation:ss-in-l .22s ease-out}
+#view.anim-r>:not(.stick){animation:ss-in-r .22s ease-out}
+@media (prefers-reduced-motion:reduce){#view.anim-l>*,#view.anim-r>*{animation:none}}
 </style>
 </head>
 <body>
@@ -323,7 +337,7 @@ const GN={a:'Commentaries of the ācāryas',p:'Śrīla Prabhupāda',l:'Lectures'
 const LV={new:{t:'New reader',d:'Start simple: Śrīla Prabhupāda and the lectures first, then the ācāryas.',orig:false,lay:'block'},
  reg:{t:'Regular reader',d:'The meaning with every line of the verse. All the commentaries in English.',orig:false,lay:'line'},
  adv:{t:'Scholar',d:'The ācāryas’ own Sanskrit sentences, each with its English below.',orig:true,lay:'line'}};
-const GO={new:['p','l','a'],reg:['a','p','l'],adv:['a','p','l']};
+const GO={new:['p','l','a'],reg:['p','a','l'],adv:['p','a','l']};  // 12-23 the user: Prabhupada always on top
 const MACHINE='Apart from Śrīla Prabhupāda’s own words, the English is machine-made from the originals and not yet checked.';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
@@ -347,8 +361,8 @@ const dstr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Str
 const today=()=>dstr(new Date());
 const dayAgo=k=>{const d=new Date();d.setDate(d.getDate()-k);return dstr(d)};
 let S={r:'home',p:{},hist:[],n:1,view:'path',voice:'all',open:{},q:'',qs:'ch',
-  fs:1,pal:'kumkum',theme:'auto',orig:false,lay:'line',lvl:'reg',wk:'sb',lang:UI,saved:[],notes:{},read:{},days:[],last:null,snip:{}};
-const KEEP=['fs','pal','theme','orig','lay','lvl','wk','lang','saved','notes','read','days','last','snip'];
+  fs:1,pal:'kumkum',theme:'auto',orig:false,lay:'line',lvl:'reg',wk:'sb',lang:UI,swipe:'right',saved:[],notes:{},read:{},days:[],last:null,snip:{}};
+const KEEP=['fs','pal','theme','orig','lay','lvl','wk','lang','swipe','saved','notes','read','days','last','snip'];
 let first=true;
 const own=k=>WK.id==='bg'&&PROG.includes(k);  // kept under LS+'-bg' for the Gita
 try{const raw=localStorage.getItem(LS);if(raw){first=false;const o=JSON.parse(raw);for(const k of KEEP)if(k in o&&!own(k))S[k]=o[k]}
@@ -517,19 +531,31 @@ function home(){
 }
 const langBtn=()=>`<button class="st-lang" data-a="lang" data-k="${UI==='hi'?'en':'hi'}" lang="${UI==='hi'?'en':'hi'}">${UI==='hi'?'English':'हिन्दी'}</button>`;
 const workSeg=()=>`<div class="seg st-wk" role="tablist" aria-label="Book">${[['sb','Bhāgavatam'],['bg','Bhagavad-gītā']].map(([id,t])=>`<button role="tab" aria-selected="${WK.id===id}" class="${WK.id===id?'on':''}" data-a="work" data-k="${id}">${t}</button>`).join('')}</div>`;
+// 12-23 the user: a bar on top, books -> sb -> 11 -> 12 -> 2, every step tappable
+function crumbs(){
+  const r=S.r,c=S.p&&S.p.c,ch=S.p&&S.p.ch,bg=WK.id==='bg';
+  const it=[['books','Books'],['lib',bg?'Gītā':'Bhāgavatam']];
+  if(!bg&&c&&['canto','chapter','read'].includes(r))it.push(['canto','Canto '+c]);
+  if(ch&&['chapter','read'].includes(r))it.push(['chapter','Chapter '+ch]);
+  if(r==='read')it.push(['verse','Text '+S.n]);
+  return `<nav class="crumbs" aria-label="Where you are">${it.map(([k,t],i)=>`${i?'<span class="sep" aria-hidden="true">›</span>':''}<button data-a="${k==='verse'?'picker':'crumb'}" data-k="${k}" data-c="${c||''}" data-ch="${ch||''}"${i===it.length-1?' aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
+}
+function books(){
+  return top('Books')+`<div class="st"><p class="st-ask">Which book?</p><div class="st-list">${[['sb','Śrīmad-Bhāgavatam','Cantos and chapters'],['bg','Bhagavad-gītā','18 chapters']].map(([id,t,sub])=>`<button class="st-row" data-a="book" data-k="${id}"><span class="st-no">${id==='sb'?'Bh':'Gī'}</span><span class="st-nm"><b>${t}</b><small>${sub}${WK.id===id?' · open now':''}</small></span>${ic('next','ch')}</button>`).join('')}</div></div>`;
+}
 function lib(){
-  if(WK.id==='bg')return `<div class="st-hd"><h1 class="st-brand">${WK.title}</h1></div><div class="st">${workSeg()}<p class="st-ask">Which chapter?</p>${chRows(1)}</div>`;
+  if(WK.id==='bg')return `<div class="st-hd"><h1 class="st-brand">${WK.title}</h1></div>${crumbs()}<div class="st">${workSeg()}<p class="st-ask">Which chapter?</p>${chRows(1)}</div>`;
   const has={};IX.chapters.forEach(x=>{has[x.c]=true});
   const all=[...Array(12)].map((_,i)=>i+1), off=all.filter(c=>!has[c]);
   const tiles=all.map(c=>has[c]
     ?`<button class="st-tile" data-a="go" data-r="canto" data-c="${c}"><b>${c}</b><span>${esc(IX.cantos[c]||'')}</span></button>`
     :`<div class="st-tile off" aria-disabled="true"><b>${c}</b><span>${esc(IX.cantos[c]||'')}</span></div>`).join('');
-  return `<div class="st-hd"><h1 class="st-brand">Śrīmad-Bhāgavatam</h1></div>
+  return `<div class="st-hd"><h1 class="st-brand">Śrīmad-Bhāgavatam</h1></div>${crumbs()}
   <div class="st">${workSeg()}<p class="st-ask">Which canto?</p><div class="st-grid">${tiles}</div>
    ${off.length?`<p class="st-quiet">${ic('info')}<span>${off.length===1?'Canto':'Cantos'} ${off.join(', ')} ${off.length===1?'is':'are'} not ready yet.</span></p>`:''}
   </div>`;
 }
-function canto(){return top(esc(cName(S.p.c)))+`<div class="st"><p class="st-ask">Which chapter?</p>${chRows(S.p.c)}</div>`}
+function canto(){return top(esc(cName(S.p.c)))+crumbs()+`<div class="st"><p class="st-ask">Which chapter?</p>${chRows(S.p.c)}</div>`}
 function chRows(c){
   const list=IX.chapters.filter(x=>x.c===c);
   return `<div class="st-list">${list.map(x=>{
@@ -545,7 +571,7 @@ function lectures(d){
 }
 function chapter(){
   const {c,ch}=S.p, k=ckey(c,ch);
-  const t=top(`Chapter ${ch}`,esc(cName(c)));
+  const t=top(`Chapter ${ch}`,esc(cName(c)))+crumbs();
   const d=getCh(c,ch);
   if(!d)return t+(ERR[k]?errBox(ERR[k],k):loading());
   const rd=S.read[k]||[], done=rd.length;
@@ -656,7 +682,7 @@ function doSearch(){
 /* ---------- reader ---------- */
 function readHead(d){
   const {c,ch}=S.p,on=S.saved.includes(vk(c,ch,S.n));
-  return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="tt">${WK.title} ${rf(c,ch)}<small>${S.view==='path'?'Verse + meaning':'Commentaries on text '+S.n}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="Save the verse" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="Write a reflection">${ic('pen')}</button><button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></div>
+  return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="tt">${WK.title} ${rf(c,ch)}<small>${S.view==='path'?'Verse + meaning':'Commentaries on text '+S.n}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="Save the verse" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="Write a reflection">${ic('pen')}</button><button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></div>${crumbs()}
   <div class="rvt"><div class="seg" role="tablist" aria-label="View"><button role="tab" aria-selected="${S.view==='path'}" class="${S.view==='path'?'on':''}" data-a="view" data-v="path">Verse + meaning</button><button role="tab" aria-selected="${S.view==='tika'}" class="${S.view==='tika'?'on':''}" data-a="view" data-v="tika">Commentary</button></div>${S.view==='tika'&&d?ddButton(d):''}</div></div>`;
 }
 // 12-23: word meanings (शब्दार्थ) from BBT's printed Hindi, folded under the verse
@@ -719,8 +745,8 @@ function voiceCard(d,vo,full){
   return `<section class="vc" id="v-${vo.id}">
    <header><span class="mono">${vo.m}</span><span class="nm"><b>${esc(vo.nm)}</b><small>${esc(sub)}${rd?' · old Hindi draft':''}</small></span></header>
    ${media?`<div>${media}</div>`:''}
-   <div class="body t-read${long&&!open?' clip':''}">${body}</div>
-   <div class="ft"><small>About ${mins(vo.len)} min</small>${long&&!full?`<button class="btn ghost" data-a="more" data-k="${esc(key)}" aria-expanded="${!!open}">${open?'Show less':'Read in full'}</button>`:''}</div>
+   <div class="body t-read${long&&!open?' clip':''}"${long&&!full&&open?` data-dt="${esc(key)}"`:''}>${body}</div>
+   <div class="ft"><small>${long&&!full&&open?'Double-tap the commentary to close it':`About ${mins(vo.len)} min`}</small>${long&&!full?`<button class="btn ghost" data-a="more" data-k="${esc(key)}" aria-expanded="${!!open}">${open?'Show less':'Read in full'}</button>`:''}</div>
   </section>`;
 }
 function ddMenu(vs){
@@ -775,6 +801,7 @@ function rbar(){
 const headH=()=>{const h=view.querySelector('.stick');return h?h.offsetHeight:0};
 function afterRead(){
   if(S.r!=='read')return;
+  if(!hinted&&!sessionStorage.getItem('ss-swipe-hint')){hinted=true;sessionStorage.setItem('ss-swipe-hint','1');setTimeout(()=>toast(S.swipe==='right'?'Next text: swipe to the right →':'← Next text: swipe to the left'),700)}
   // Verse + meaning: the verse brought into view by ‹ ›, the verse picker or a link counts as read too (before, only scrolling did)
   if(S.view==='path'){const dv=CH.get(ckey(S.p.c,S.p.ch));if(dv&&dv.v[S.n-1])markRead(S.p.c,S.p.ch,S.n,dv.v[S.n-1].l[0][0])}
   if(S.view==='path'){const el=document.getElementById('s'+S.n);view.scrollTop=el&&S.n!==1?el.offsetTop-headH():0}else view.scrollTop=0;
@@ -783,8 +810,8 @@ function afterRead(){
 
 /* ---------- render ---------- */
 const TABS=[['home','home','Home'],['lib','book','Books'],['ach','people','Ācāryas'],['search','search','Search'],['me','user','Mine']];
-const tabOf=r=>({home:'home',lib:'lib',canto:'lib',chapter:'lib',ach:'ach',acharya:'ach',search:'search',me:'me'})[r];
-const ROUTES={home,lib,canto,chapter,search,me,ach:achList,acharya,welcome,read:reader};
+const tabOf=r=>({home:'home',lib:'lib',books:'lib',canto:'lib',chapter:'lib',ach:'ach',acharya:'ach',search:'search',me:'me'})[r];
+const ROUTES={home,lib,books,canto,chapter,search,me,ach:achList,acharya,welcome,read:reader};
 function render(){
   if(!IX){view.innerHTML=IXERR?errBox(IXERR,'index'):loading();foot.innerHTML='';return}
   const f=ROUTES[S.r]||home;
@@ -806,6 +833,7 @@ function aaSheet(){
   <div class="set"><div class="lb"><b>Day / night</b></div><div class="seg">${[['auto','Like the phone'],['light','Day'],['dark','Night']].map(([k,t])=>`<button class="${S.theme===k?'on':''}" data-a="theme" data-k="${k}">${t}</button>`).join('')}</div></div>
   <div class="set"><div class="lb"><span><b>Where the meaning shows</b><small>in the Verse + meaning view</small></span></div><div class="seg"><button class="${S.lay==='block'?'on':''}" data-a="lay" data-k="block">Below the whole verse</button><button class="${S.lay==='line'?'on':''}" data-a="lay" data-k="line">Below each line</button></div></div>
   <div class="set"><div class="lb"><span><b>Commentary: Sanskrit + English</b><small>Each Sanskrit sentence of the ācārya, its English below</small></span><button class="sw" role="switch" aria-checked="${S.orig}" data-a="orig" aria-label="Sanskrit original of the commentary"></button></div></div>
+  <div class="set"><div class="lb"><span><b>Next text: which way to swipe</b><small>across the screen while reading</small></span></div><div class="seg">${[['right','To the right →'],['left','← To the left']].map(([k,t])=>`<button class="${S.swipe===k?'on':''}" data-a="swipe" data-k="${k}">${t}</button>`).join('')}</div></div>
   <div class="set"><button class="row" style="border:0;padding:4px 0" data-a="lvl"><span class="nm"><b>Reading level</b><small>${LV[S.lvl].t}</small></span>${ic('next','ch')}</button></div>
   <button class="btn wide" data-a="close" style="margin-top:8px">Done</button>`);
   document.getElementById('fs').addEventListener('input',e=>{S.fs=+e.target.value;document.getElementById('fsv').textContent=Math.round(S.fs*100)+'%';applyLook();save()});
@@ -847,6 +875,9 @@ document.addEventListener('click',e=>{
    case 'view':if(S.view!==d.v){if(d.v==='tika')S.n=curInView();S.view=d.v;render();afterRead()}break;
    case 'step':{const dv=CH.get(ckey(S.p.c,S.p.ch));const n=S.n+ +d.d;if(dv&&n>=1&&n<=dv.vc){S.n=n;render();afterRead()}break}
    case 'picker':picker();break;
+   case 'crumb':if(d.k==='books')go('books');else if(d.k==='lib')go('lib');else if(d.k==='canto')go('canto',{c:+d.c});else if(d.k==='chapter')go('chapter',{c:+d.c,ch:+d.ch});break;
+   case 'book':if(d.k===WK.id)go('lib');else{sessionStorage.setItem('ss-then','lib');setWork(d.k)}break;
+   case 'swipe':S.swipe=d.k;save();aaSheet();break;
    case 'jump':S.n=+d.n;closeSheet();render();afterRead();break;
    case 'mark':{const key=vk(S.p.c,S.p.ch,S.n),i=S.saved.indexOf(key),dv=CH.get(ckey(S.p.c,S.p.ch));
      if(i>=0)S.saved.splice(i,1);else{S.saved.push(key);if(dv){const v=dv.v[S.n-1];S.snip[key]=[v.l[0][0],v.l[0][1]]}}
@@ -934,8 +965,41 @@ if(SW_OK){
 
 /* ---------- start ---------- */
 S.r=first?'welcome':'home';
+/* 12-23 the user: swipe to the next verse; a double tap closes a commentary opened with "Read in full" */
+let swp=null,tap={t:0,x:0,y:0,k:''},hinted=false;
+function stepBy(k,from){
+  const dv=CH.get(ckey(S.p.c,S.p.ch)),n=S.n+k;
+  if(!dv||n<1||n>dv.vc){toast(n<1?'This is the first text of the chapter':'This is the last text of the chapter');return}
+  S.n=n;render();afterRead();
+  view.classList.remove('anim-l','anim-r');void view.offsetWidth;view.classList.add(from==='r'?'anim-r':'anim-l');
+}
+function closeCard(k){
+  S.open[k]=false;render();
+  const el=document.getElementById('v-'+k.split(':').pop());if(el)view.scrollTop=Math.max(0,el.offsetTop-headH()-10);
+  if(window.getSelection)window.getSelection().removeAllRanges();
+}
+view.addEventListener('touchstart',e=>{
+  if(S.r!=='read'||e.touches.length!==1){swp=null;return}
+  const t=e.touches[0];
+  // not from the screen edges (the phone's own back gesture) and not on things that scroll or slide sideways
+  if(t.clientX<24||t.clientX>innerWidth-24||e.target.closest('.crumbs,.seg,input,textarea,.dd,.sheet,details')){swp=null;return}
+  swp={x:t.clientX,y:t.clientY,t:Date.now()};
+},{passive:true});
+view.addEventListener('touchend',e=>{
+  const t=e.changedTouches[0];
+  const b=e.target.closest('[data-dt]');
+  if(b){const now=Date.now(),k=b.dataset.dt;
+    if(k===tap.k&&now-tap.t<350&&Math.abs(t.clientX-tap.x)<30&&Math.abs(t.clientY-tap.y)<30){e.preventDefault();tap.t=0;swp=null;closeCard(k);return}
+    tap={t:now,x:t.clientX,y:t.clientY,k}}
+  if(!swp)return;
+  const dx=t.clientX-swp.x,dy=t.clientY-swp.y,dt=Date.now()-swp.t;swp=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy)||dt>700)return;
+  stepBy((S.swipe==='right'?dx>0:dx<0)?1:-1,dx>0?'r':'l');
+},{passive:false});
+view.addEventListener('dblclick',e=>{const b=e.target.closest('[data-dt]');if(b){e.preventDefault();closeCard(b.dataset.dt)}});
 render();
 bootIndex();
+if(sessionStorage.getItem('ss-then')==='lib'){sessionStorage.removeItem('ss-then');go('lib',{},false)}
 })();
 </script>
 </body>
