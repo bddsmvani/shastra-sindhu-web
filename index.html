@@ -747,7 +747,7 @@ function voiceCard(d,vo,full){
     if(L.cl&&vo.u.some(u=>u.b===d.vc))body+=`<div class="sub">समापन</div>`+paras(L.cl);
     if(LAYER[vo.id]&&LAYER[vo.id].kind==='lecture'){const M=L.media||{};media=vo.u.flatMap(u=>(u.m||[]).map(([p,s])=>M[p]?`<a class="yt" href="${ytUrl(M[p],s)}" target="_blank" rel="noopener">${ic('play')}प्रवचन ${esc(p)} · ${fmt(s)} से</a>`:'')).join('')}
   }
-  const long=vo.len>650, sub=[vo.wk,vo.sc].filter(Boolean).join(' · '), rd=vo.lids.some(l=>d.L[l]&&d.L[l].rd);
+  const long=vo.len>650, sub=[vo.lids.some(l=>d.L[l]&&d.L[l].ft)?'पूरा प्रवचन':vo.wk,vo.sc].filter(Boolean).join(' · '), rd=vo.lids.some(l=>d.L[l]&&d.L[l].rd);
   return `<section class="vc" id="v-${vo.id}">
    <header><span class="mono">${vo.m}</span><span class="nm"><b>${esc(vo.nm)}</b><small>${esc(sub)}${rd?' · हिन्दी पुराना मसौदा':''}</small></span></header>
    ${media?`<div>${media}</div>`:''}
