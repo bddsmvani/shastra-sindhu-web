@@ -262,6 +262,7 @@ textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--t
 .st-list{display:flex;flex-direction:column}
 .st-wk{margin:0 0 14px}
 .st-tools{display:flex;align-items:center;gap:4px}
+.ib-lang{width:40px;height:36px;border-radius:18px;border:1px solid var(--line);color:var(--ink2);font:700 13px/1 var(--f-ui)}
 .st-lang{min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);color:var(--ink2);font:600 14px/1 var(--f-ui)}
 .wel-lang{display:flex;justify-content:flex-end;width:100%}
 .st-row{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 2px;min-height:64px;border-bottom:1px solid var(--line)}
@@ -341,7 +342,6 @@ const LV={new:{t:'New reader',d:'Start simple: Śrīla Prabhupāda and the lectu
  reg:{t:'Regular reader',d:'The meaning with every line of the verse. All the commentaries in English.',orig:false,lay:'line'},
  adv:{t:'Scholar',d:'The ācāryas’ own Sanskrit sentences, each with its English below.',orig:true,lay:'line'}};
 const GO={new:['p','l','a'],reg:['p','a','l'],adv:['p','a','l']};  // 12-23 the user: Prabhupada always on top
-const MACHINE='Apart from Śrīla Prabhupāda’s own words, the English is machine-made from the originals and not yet checked.';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const I={
  back:'<path d="M15 5l-7 7 7 7"/>',aa:'<path d="M3 19 8.5 5h1L15 19M5 14h8"/><path d="M15.5 13.5c.6-1.3 1.8-2 3.2-2 1.9 0 3 1.1 3 3V19M21.7 15.6c-3.9-.2-6 .6-6 2.1 0 1 .8 1.6 2 1.6 2.1 0 4-1.4 4-3.7"/>',
@@ -374,7 +374,9 @@ try{const raw=localStorage.getItem(LS);if(raw){first=false;const o=JSON.parse(ra
  if(!first&&(toBg||(S.lang!==UI&&PAGE[S.lang]))){location.replace((S.lang!==UI&&PAGE[S.lang]?PAGE[S.lang]:location.pathname)+(toBg?'?w=bg':location.search));return}}
 const save=()=>{try{const o=WK.id==='bg'?JSON.parse(localStorage.getItem(LS)||'{}'):{};for(const k of KEEP)if(!own(k))o[k]=S[k];localStorage.setItem(LS,JSON.stringify(o));
   if(WK.id==='bg'){const g={};for(const k of PROG)g[k]=S[k];localStorage.setItem(LS+'-bg',JSON.stringify(g))}}catch(e){console.error('settings could not be saved',e)}};
-function setLang(l){if(l===UI||!PAGE[l])return;S.lang=l;save();location.href=PAGE[l]+location.search}
+function setLang(l){if(l===UI||!PAGE[l])return;S.lang=l;save();
+  if(S.r==='read'&&S.p)try{sessionStorage.setItem('ss-open',JSON.stringify({c:S.p.c,ch:S.p.ch,n:S.n,v:S.view}))}catch(e){console.error('the verse to reopen could not be kept',e)}
+  location.href=PAGE[l]+location.search}
 function setWork(id){if(id===WK.id)return;S.wk=id;save();location.href=location.pathname+(id==='bg'?'?w=bg':'?w=sb')}
 const root=document.documentElement, mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function applyLook(){
@@ -505,7 +507,8 @@ window.ssBack=()=>{
 };
 
 /* ---------- small views ---------- */
-const top=(t,sub='',right='')=>`<div class="top stick"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="tt">${t}${sub?`<small>${sub}</small>`:''}</div>${right||'<span class="ib"></span>'}</div>`;
+const langMini=()=>`<button class="ib ib-lang" data-a="lang" data-k="${UI==='hi'?'en':'hi'}" lang="${UI==='hi'?'en':'hi'}" aria-label="${UI==='hi'?'English':'हिन्दी'}">${UI==='hi'?'EN':'हि'}</button>`;  // the language switch in a top bar
+const top=(t,sub='',right='')=>`<div class="top stick"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="tt">${t}${sub?`<small>${sub}</small>`:''}</div>${right}${langMini()}</div>`;
 const loading=(t='')=>t+`<div class="spin">Loading…</div>`;
 const errBox=(msg,k)=>`<div class="empty"><b>Could not load the data</b><p>${esc(msg)}</p><button class="btn" data-a="retry" data-k="${esc(k)}">Try again</button></div>`;
 function pairsHTML(segs){return `<div class="pairs">${segs.map(x=>S.orig&&x[0]?`<div class="pr"><p class="o t-orig">${esc(stripTag(x[0]))}</p><p class="t-read" style="font-size:15.5px">${esc(stripTag(x[1]))}</p></div>`:`<p class="t-read" style="font-size:15.5px;margin:0 0 10px">${esc(stripTag(x[1]))}</p>`).join('')}</div>`}
@@ -526,13 +529,14 @@ function home(){
       <p class="st-mean">${v.l.map(x=>esc(x[1])).join(' ')}</p>
       <button class="st-link" data-a="open" data-c="${tp.c}" data-ch="${tp.ch}" data-n="${tp.n}" data-v="${nv?'tika':'path'}">${nv?'Read with the commentaries':'Read in full'}${ic('next')}</button>`}
     else td=ERR[k]?errBox(ERR[k],k):`<div class="st-wait">Loading…</div>`}
-  return `<div class="st-hd"><h1 class="st-brand">Shastra Sindhu</h1><span class="st-tools">${langBtn()}<button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></span></div>
+  return `<div class="st-hd"><h1 class="st-brand">Shastra Sindhu</h1>${hdTools()}</div>
   <div class="st">${workSeg()}${cont}
    ${tp?`<section class="st-today"><div class="st-sh"><h2 class="st-h">Today’s verse</h2><span class="num">${rf(tp.c,tp.ch,tp.n)}</span></div>${td}</section>`:''}
-   <p class="foot-note">${MACHINE}</p>
   </div>`;
 }
 const langBtn=()=>`<button class="st-lang" data-a="lang" data-k="${UI==='hi'?'en':'hi'}" lang="${UI==='hi'?'en':'hi'}">${UI==='hi'?'English':'हिन्दी'}</button>`;
+// 12-24 the user: the language switch on top of every page (with the reading settings, where day/night is)
+const hdTools=()=>`<span class="st-tools">${langBtn()}<button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></span>`;
 const workSeg=()=>`<div class="seg st-wk" role="tablist" aria-label="Book">${[['sb','Bhāgavatam'],['bg','Bhagavad-gītā']].map(([id,t])=>`<button role="tab" aria-selected="${WK.id===id}" class="${WK.id===id?'on':''}" data-a="work" data-k="${id}">${t}</button>`).join('')}</div>`;
 // 12-23 the user: a bar on top, books -> sb -> 11 -> 12 -> 2, every step tappable
 function crumbs(){
@@ -547,13 +551,13 @@ function books(){
   return top('Books')+`<div class="st"><p class="st-ask">Which book?</p><div class="st-list">${[['sb','Śrīmad-Bhāgavatam','Cantos and chapters'],['bg','Bhagavad-gītā','18 chapters']].map(([id,t,sub])=>`<button class="st-row" data-a="book" data-k="${id}"><span class="st-no">${id==='sb'?'Bh':'Gī'}</span><span class="st-nm"><b>${t}</b><small>${sub}${WK.id===id?' · open now':''}</small></span>${ic('next','ch')}</button>`).join('')}</div></div>`;
 }
 function lib(){
-  if(WK.id==='bg')return `<div class="st-hd"><h1 class="st-brand">${WK.title}</h1></div>${crumbs()}<div class="st">${workSeg()}<p class="st-ask">Which chapter?</p>${chRows(1)}</div>`;
+  if(WK.id==='bg')return `<div class="st-hd"><h1 class="st-brand">${WK.title}</h1>${hdTools()}</div>${crumbs()}<div class="st">${workSeg()}<p class="st-ask">Which chapter?</p>${chRows(1)}</div>`;
   const has={};IX.chapters.forEach(x=>{has[x.c]=true});
   const all=[...Array(12)].map((_,i)=>i+1), off=all.filter(c=>!has[c]);
   const tiles=all.map(c=>has[c]
     ?`<button class="st-tile" data-a="go" data-r="canto" data-c="${c}"><b>${c}</b><span>${esc(IX.cantos[c]||'')}</span></button>`
     :`<div class="st-tile off" aria-disabled="true"><b>${c}</b><span>${esc(IX.cantos[c]||'')}</span></div>`).join('');
-  return `<div class="st-hd"><h1 class="st-brand">Śrīmad-Bhāgavatam</h1></div>${crumbs()}
+  return `<div class="st-hd"><h1 class="st-brand">Śrīmad-Bhāgavatam</h1>${hdTools()}</div>${crumbs()}
   <div class="st">${workSeg()}<p class="st-ask">Which canto?</p><div class="st-grid">${tiles}</div>
    ${off.length?`<p class="st-quiet">${ic('info')}<span>${off.length===1?'Canto':'Cantos'} ${off.join(', ')} ${off.length===1?'is':'are'} not ready yet.</span></p>`:''}
   </div>`;
@@ -590,7 +594,6 @@ function chapter(){
    ${intros.length||lec.length?`<div class="st-list st-more">${intros.length?`<button class="st-row" data-a="intros"><span class="st-ic">${ic('book')}</span><span class="st-nm"><b>Introduction to the chapter</b><small>${who}</small></span>${ic('next','ch')}</button>`:''}${lec.length?`<button class="st-row" data-a="lecs"><span class="st-ic pl">${ic('play')}</span><span class="st-nm"><b>Listen to the lectures</b><small>${lec.length} ${lec.length===1?'video':'videos'}</small></span>${ic('next','ch')}</button>`:''}</div>`:''}
    <h2 class="st-h st-gap">Verses</h2>
    ${d.v.map(v=>verseRow(c,ch,v,voicesFor(d,v.n).length?'tika':'path')).join('')}
-   <p class="foot-note">${MACHINE}</p>
   </div>`;
 }
 const chIntros=d=>d.voices.flatMap(v=>v.lids.filter(l=>d.L[l]&&d.L[l].in).map(l=>[l,v]));
@@ -614,7 +617,7 @@ function lecSheet(p){
   <button class="btn wide sec" data-a="close" style="margin-top:14px">Close</button>`);
 }
 function achList(){
-  return `<div class="st-hd"><h1 class="st-brand">Ācāryas</h1></div><div class="st"><p class="st-ask">Whose commentary?</p><div class="st-list">
+  return `<div class="st-hd"><h1 class="st-brand">Ācāryas</h1>${hdTools()}</div><div class="st"><p class="st-ask">Whose commentary?</p><div class="st-list">
   ${persons().map(a=>`<button class="st-row" data-a="go" data-r="acharya" data-id="${a.id}"><span class="mono st-mono">${a.m}</span><span class="st-nm"><b>${esc(a.nm)}</b><small>${esc(a.wk)}</small></span>${ic('next','ch')}</button>`).join('')}</div></div>`;
 }
 function acharya(){
@@ -631,7 +634,7 @@ function me(){
   const notes=Object.entries(S.notes).filter(([,v])=>v&&v.trim());
   const list=S.saved.slice(), rc=readCount(), sk=streak();
   const row=(key,extra='')=>{const [c,ch,n]=key.split('.').map(Number),s=S.snip[key]||['',''];return `<button class="sl" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${n}" data-v="path"><span class="n" style="width:auto;min-width:30px">${rfk(key)}</span><span class="x"><span class="a">${esc(s[0])}</span>${extra||`<span class="b">${esc(s[1])}</span>`}</span></button>`};
-  return `<div class="st-hd"><h1 class="st-brand">Mine</h1><button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></div><div class="st">
+  return `<div class="st-hd"><h1 class="st-brand">Mine</h1>${hdTools()}</div><div class="st">
    ${rc?`<p class="st-sum"><b>${rc}</b> verses read so far${sk?` · <b>${sk}</b> days in a row`:''}</p>`:''}
    <button class="st-row st-box" data-a="lvl"><span class="st-nm"><b>Reading level: ${LV[S.lvl].t}</b><small>${LV[S.lvl].d}</small></span>${ic('next','ch')}</button>
    <h2 class="st-h st-gap">Saved verses</h2>
@@ -647,7 +650,7 @@ function welcome(){
    <div role="radiogroup" aria-label="Reading level">${Object.entries(LV).map(([k,l])=>`<button class="opt" role="radio" aria-checked="${S.lvl===k}" data-a="setlvl" data-k="${k}"><span class="rd"></span><span><b>${l.t}</b><small>${l.d}</small></span></button>`).join('')}</div>
    <div class="t-label" style="text-align:center;margin:4px 0 14px">You can change this any time in the settings</div>
    <button class="btn wide" data-a="start" style="margin-top:auto">Start</button>
-   <p class="foot-note">${MACHINE}</p></div>`;
+   </div>`;
 }
 function lvlSheet(){
   sheet(`<h3>Reading level</h3><div role="radiogroup">${Object.entries(LV).map(([k,l])=>`<button class="opt" role="radio" aria-checked="${S.lvl===k}" data-a="setlvl2" data-k="${k}"><span class="rd"></span><span><b>${l.t}</b><small>${l.d}</small></span></button>`).join('')}</div><button class="btn wide" data-a="close" style="margin-top:6px">Done</button>`);
@@ -656,7 +659,7 @@ function setLevel(k){S.lvl=k;S.orig=LV[k].orig;S.lay=LV[k].lay;save()}
 function search(){
   const hasCh=!!(S.last&&chInfo(S.last.c,S.last.ch));
   if(!hasCh)S.qs='all';
-  return `<div class="st-hd"><h1 class="st-brand">Search</h1></div><div class="pad">
+  return `<div class="st-hd"><h1 class="st-brand">Search</h1>${hdTools()}</div><div class="pad">
    <label class="field">${ic('search')}<input id="q" value="${esc(S.q)}" placeholder="Type a word: bhakti, Nārāyaṇa, māyā…" aria-label="Search" autocomplete="off"></label>
    <div class="seg" style="margin-top:10px">${hasCh?`<button class="${S.qs==='ch'?'on':''}" data-a="qs" data-k="ch">In chapter ${rf(S.last.c,S.last.ch)}</button>`:''}<button class="${S.qs==='all'?'on':''}" data-a="qs" data-k="all">In all verses</button></div>
    <div class="mt">${ic('info')}<span>${S.qs==='ch'?'This chapter’s verses, meanings and all commentaries':'The verses (Sanskrit) of all chapters and their English meaning'}</span></div>
@@ -685,7 +688,7 @@ function doSearch(){
 /* ---------- reader ---------- */
 function readHead(d){
   const {c,ch}=S.p,on=S.saved.includes(vk(c,ch,S.n));
-  return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="tt">${WK.title} ${rf(c,ch)}<small>${S.view==='path'?'Verse + meaning':'Commentaries on text '+S.n}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="Save the verse" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="Write a reflection">${ic('pen')}</button><button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></div>${crumbs()}
+  return `<div class="stick"><div class="top"><button class="ib" data-a="back" aria-label="Back">${ic('back')}</button><div class="tt">${WK.title} ${rf(c,ch)}<small>${S.view==='path'?'Verse + meaning':'Commentaries on text '+S.n}</small></div><button class="ib${on?' on':''}" data-a="mark" aria-label="Save the verse" aria-pressed="${on}">${ic('mark')}</button><button class="ib" data-a="note" aria-label="Write a reflection">${ic('pen')}</button>${langMini()}<button class="ib" data-a="aa" aria-label="Reading settings">${ic('aa')}</button></div>${crumbs()}
   <div class="rvt"><div class="seg" role="tablist" aria-label="View"><button role="tab" aria-selected="${S.view==='path'}" class="${S.view==='path'?'on':''}" data-a="view" data-v="path">Verse + meaning</button><button role="tab" aria-selected="${S.view==='tika'}" class="${S.view==='tika'?'on':''}" data-a="view" data-v="tika">Commentary</button></div>${S.view==='tika'&&d?ddButton(d):''}</div></div>`;
 }
 // 12-23: word meanings (शब्दार्थ) from BBT's printed Hindi, folded under the verse
@@ -704,13 +707,14 @@ function shlokBody(v){
 // what the Hindi of a chapter is: BBT's printed Hindi for the verse meanings where the chapter has it
 function machineNote(d){
   const p=d&&d.v?d.v.filter(v=>v.vp).length:0;
-  if(!p)return MACHINE;
+  if(!p)return '';  // 12-24 the user: no 'सारा हिन्दी मशीन से बना है' line
   return p===d.v.length?'Verse meanings, word meanings and Prabhupāda’s purports are BBT’s own; the rest is machine-made, not yet checked.'
     :`${p} verse meanings and word meanings are BBT’s own; the rest is machine-made, not yet checked.`;
 }
 function pathView(d){
   const {c,ch}=S.p;
-  return `<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${machineNote(d)}</span></div>`+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
+  const mn=machineNote(d);
+  return (mn?`<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${mn}</span></div>`:'')+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
    return `<section class="vs${v.n===S.n?' cur':''}" id="s${v.n}" data-n="${v.n}">
     <div class="hd"><span class="num">${rf(c,ch,v.n)}</span><span>${v.rd?'<span class="chip n">old draft</span> ':''}${v.wo?'<span class="chip n">to review</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
     ${v.sp?`<div class="sp">${esc(v.sp)}</div>`:''}
@@ -1006,6 +1010,8 @@ view.addEventListener('dblclick',e=>{const b=e.target.closest('[data-dt]');if(b)
 render();
 bootIndex();
 if(sessionStorage.getItem('ss-then')==='lib'){sessionStorage.removeItem('ss-then');go('lib',{},false)}
+{const o=sessionStorage.getItem('ss-open');if(o){sessionStorage.removeItem('ss-open');  // after a language switch in the reader: the same verse
+  try{const x=JSON.parse(o);openVerse(x.c,x.ch,x.n,x.v)}catch(e){console.error('could not reopen the verse after the language switch',o,e)}}}
 })();
 </script>
 </body>
