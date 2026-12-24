@@ -134,6 +134,9 @@ details.syn summary::after{content:'▾'}
 details.syn[open] summary::after{content:'▴'}
 details.syn p{margin:2px 0 0;font-size:calc(var(--fs)*15.5px);line-height:1.7;overflow-wrap:break-word}
 details.syn b{font-weight:500;color:var(--acc)}
+details.syn .wo{text-decoration:underline dashed;text-underline-offset:4px}
+details.syn sup{color:var(--acc)}
+details.syn p.wo-n{font-size:13.5px;line-height:1.5;margin-top:8px}
 .pair{margin-bottom:12px;padding-left:12px;border-left:2px solid var(--line2)}
 .pair .t-shlok{display:block;line-height:1.7;margin-bottom:2px}
 .pair .t-mean{display:block;color:var(--ink2);font-size:calc(var(--fs)*15.5px)}
@@ -686,10 +689,13 @@ function readHead(d){
   <div class="rvt"><div class="seg" role="tablist" aria-label="दृश्य"><button role="tab" aria-selected="${S.view==='path'}" class="${S.view==='path'?'on':''}" data-a="view" data-v="path">मूल + अर्थ</button><button role="tab" aria-selected="${S.view==='tika'}" class="${S.view==='tika'?'on':''}" data-a="view" data-v="tika">टीका</button></div>${S.view==='tika'&&d?ddButton(d):''}</div></div>`;
 }
 // 12-23: word meanings (शब्दार्थ) from BBT's printed Hindi, folded under the verse
+// 12-24: v.wo = [[word, our Hindi, what the print has]]: the Hindi book prints English there, so the Hindi is ours;
+// marked (* and a note) until the user has reviewed it
 function synHtml(v){
   if(!v.w)return '';
-  return `<details class="syn"><summary>शब्दार्थ</summary><p>${v.w.split(/;\s*/).filter(Boolean).map(x=>{const i=x.indexOf('—');
-    return i>0?`<b>${esc(x.slice(0,i))}</b>—${esc(x.slice(i+1))}`:esc(x)}).join('; ')}</p></details>`;
+  const wo=v.wo||[], mine=(w,m)=>wo.find(o=>o[0]===w.trim()&&o[1]===m.trim().replace(/[।.]$/,''));
+  return `<details class="syn"><summary>शब्दार्थ</summary><p>${v.w.split(/;\s*/).filter(Boolean).map(x=>{const i=x.indexOf('—'),o=i>0&&mine(x.slice(0,i),x.slice(i+1));
+    return i>0?`<b>${esc(x.slice(0,i))}</b>—${o?`<span class="wo">${esc(x.slice(i+1))}</span><sup>*</sup>`:esc(x.slice(i+1))}`:esc(x)}).join('; ')}</p>${wo.map(o=>`<p class="wo-n">* ‘${esc(o[0])}’ का यह हिन्दी अर्थ हमारा है: छपी हिन्दी पुस्तक में यहाँ अंग्रेज़ी है (“${esc(o[2])}”)। जाँच बाकी।</p>`).join('')}</details>`;
 }
 function shlokBody(v){
   if(S.lay==='line')return `<div>${v.l.map(x=>`<div class="pair"><span class="t-shlok">${esc(x[0])}</span><span class="t-mean">${esc(x[1])}</span></div>`).join('')}</div>${synHtml(v)}`;
@@ -706,7 +712,7 @@ function pathView(d){
   const {c,ch}=S.p;
   return `<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${machineNote(d)}</span></div>`+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
    return `<section class="vs${v.n===S.n?' cur':''}" id="s${v.n}" data-n="${v.n}">
-    <div class="hd"><span class="num">${rf(c,ch,v.n)}</span><span>${v.rd?'<span class="chip n">पुराना मसौदा</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
+    <div class="hd"><span class="num">${rf(c,ch,v.n)}</span><span>${v.rd?'<span class="chip n">पुराना मसौदा</span> ':''}${v.wo?'<span class="chip n">जाँच बाकी</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
     ${v.sp?`<div class="sp">${esc(v.sp)}</div>`:''}
     ${shlokBody(v)}
     ${nt?`<div class="note" style="margin:12px 0 0">${esc(nt)}</div>`:''}
