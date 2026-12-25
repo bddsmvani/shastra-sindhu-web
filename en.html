@@ -706,6 +706,9 @@ function shlokBody(v){
 }
 // what the Hindi of a chapter is: BBT's printed Hindi for the verse meanings where the chapter has it
 function machineNote(d){
+  // 12-25 a Prabhupada-only chapter (po): no commentaries yet; ve = the print could not be read, his English is shown
+  if(d&&d.po){const e=d.v.filter(v=>v.ve).length;
+    return 'So far this chapter has only Śrīla Prabhupāda: his translation, word meanings and purport. The ācāryas’ commentaries will be added.'+(e?` ${e} texts are in English.`:'')}
   const p=d&&d.v?d.v.filter(v=>v.vp).length:0;
   if(!p)return '';  // 12-24 the user: no 'सारा हिन्दी मशीन से बना है' line
   return p===d.v.length?'Verse meanings, word meanings and Prabhupāda’s purports are BBT’s own; the rest is machine-made, not yet checked.'
@@ -714,13 +717,14 @@ function machineNote(d){
 function pathView(d){
   const {c,ch}=S.p;
   const mn=machineNote(d);
-  return (mn?`<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${mn}</span></div>`:'')+d.v.map(v=>{const k=voicesFor(d,v.n).length,nt=S.notes[vk(c,ch,v.n)];
+  // 12-25: a verse whose only voice is Prabhupada (all of a Prabhupada-only chapter) says "his purport", not "1 commentary"
+  return (mn?`<div class="mt" style="margin:10px 22px 0">${ic('info')}<span>${mn}</span></div>`:'')+d.v.map(v=>{const vo=voicesFor(d,v.n),k=vo.length,pp=k===1&&vo[0].id==='bbt',nt=S.notes[vk(c,ch,v.n)];
    return `<section class="vs${v.n===S.n?' cur':''}" id="s${v.n}" data-n="${v.n}">
-    <div class="hd"><span class="num">${rf(c,ch,v.n)}</span><span>${v.rd?'<span class="chip n">old draft</span> ':''}${v.wo?'<span class="chip n">to review</span> ':''}${k?`<span class="chip">${tk(k)}</span>`:''}</span></div>
+    <div class="hd"><span class="num">${rf(c,ch,v.n)}</span><span>${v.rd?'<span class="chip n">old draft</span> ':''}${v.ve?'<span class="chip n">in English</span> ':''}${v.wo?'<span class="chip n">to review</span> ':''}${k?`<span class="chip">${pp?'Prabhupāda’s purport':tk(k)}</span>`:''}</span></div>
     ${v.sp?`<div class="sp">${esc(v.sp)}</div>`:''}
     ${shlokBody(v)}
     ${nt?`<div class="note" style="margin:12px 0 0">${esc(nt)}</div>`:''}
-    ${k?`<div class="go"><button class="btn ghost" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${v.n}" data-v="tika">Read the commentaries ${ic('next')}</button></div>`:''}
+    ${k?`<div class="go"><button class="btn ghost" data-a="open" data-c="${c}" data-ch="${ch}" data-n="${v.n}" data-v="tika">${pp?'Read the purport':'Read the commentaries'} ${ic('next')}</button></div>`:''}
    </section>`}).join('')+`<div class="nxt" style="margin:18px 16px 24px">${nextChBtn()}</div>`;
 }
 function nextChBtn(){
@@ -781,14 +785,15 @@ function tikaView(d){
   markRead(c,ch,S.n,v.l[0][0]);
   let h=`<div class="shk"><div class="hd"><span class="num">${rfk(key)}</span>${v.sp?`<span class="t-label">${esc(v.sp)}</span>`:''}</div>
     <div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>
-    <div class="t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>${v.rd?'<span class="chip n">old draft</span>':''}</span><button class="cpy" data-a="copy">${ic('copy')}Copy</button></div></div>${noteHTML(key)}`;
+    <div class="t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>${v.rd?'<span class="chip n">old draft</span>':''}${v.ve?'<span class="chip n">in English</span>':''}</span><button class="cpy" data-a="copy">${ic('copy')}Copy</button></div></div>${noteHTML(key)}`;
   if(!vs.length){
     const nx=d.v.find(x=>x.n>S.n&&voicesFor(d,x.n).length),pv=[...d.v].reverse().find(x=>x.n<S.n&&voicesFor(d,x.n).length);
     return h+`<div class="empty"><b>No commentary on this verse yet</b><p>Go to a verse of this chapter that has one:</p><div class="jl">${pv?`<button class="btn sec" data-a="jump" data-n="${pv.n}">${ic('prev')}Text ${pv.n}</button>`:''}${nx?`<button class="btn sec" data-a="jump" data-n="${nx.n}">Text ${nx.n} ${ic('next')}</button>`:''}</div></div>`;
   }
   if(S.voice!=='all'&&!vs.find(x=>x.id===S.voice))S.voice='all';
   const cur=S.voice==='all'?null:vs.find(x=>x.id===S.voice);
-  h+=`<div class="tc"><div class="seg" role="radiogroup" aria-label="Language of the commentary"><button role="radio" aria-checked="${S.orig}" class="${S.orig?'on':''}" data-a="origset" data-k="1">Sanskrit + English</button><button role="radio" aria-checked="${!S.orig}" class="${S.orig?'':'on'}" data-a="origset" data-k="0">English only</button></div><div class="mt">${ic('info')}<span>${S.orig?'Each Sanskrit sentence of the ācārya, with its English below':'The commentaries of the ācāryas in English'} (machine-made, not yet checked)</span></div></div>`;
+  // 12-25 a Prabhupada-only chapter: only the BBT print (no Sanskrit of an acharya, nothing machine-made) - no toggle
+  if(!(d.po&&vs.every(x=>x.id==='bbt')))h+=`<div class="tc"><div class="seg" role="radiogroup" aria-label="Language of the commentary"><button role="radio" aria-checked="${S.orig}" class="${S.orig?'on':''}" data-a="origset" data-k="1">Sanskrit + English</button><button role="radio" aria-checked="${!S.orig}" class="${S.orig?'':'on'}" data-a="origset" data-k="0">English only</button></div><div class="mt">${ic('info')}<span>${S.orig?'Each Sanskrit sentence of the ācārya, with its English below':'The commentaries of the ācāryas in English'} (machine-made, not yet checked)</span></div></div>`;
   if(cur){
     const i=vs.indexOf(cur),nx=vs[i+1];
     h+=voiceCard(d,cur,true)+`<div class="nxt">${nx?`<button class="btn sec wide" data-a="pick" data-vid="${nx.id}">Next commentary: ${esc(nx.nm)} ${ic('next')}</button>`:`<button class="btn sec wide" data-a="pick" data-vid="all">See all the commentaries together</button>`}</div>`;
