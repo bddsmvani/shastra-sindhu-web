@@ -1019,5 +1019,61 @@ if(sessionStorage.getItem('ss-then')==='lib'){sessionStorage.removeItem('ss-then
   try{const x=JSON.parse(o);openVerse(x.c,x.ch,x.n,x.v)}catch(e){console.error('could not reopen the verse after the language switch',o,e)}}}
 })();
 </script>
+<!-- 12-27 the user chose design B (design-preview/rd): while reading commentaries the bars above hide on scrolling
+down (back on scrolling up), and once the verse has scrolled away a slim strip keeps its number and first line on top;
+a tap opens the whole verse, with a switch to hide the translation (remembered) -->
+<style>
+.rt .stick{transition:transform .22s ease;will-change:transform}
+.rt.bh .stick{transform:translateY(-105%)}
+.pinb{display:none}
+.rt .pinb.on{display:block;position:absolute;left:0;right:0;z-index:6;background:var(--soft);border-bottom:1px solid var(--line);box-shadow:0 10px 18px -12px rgba(0,0,0,.5);padding:8px 14px;transition:top .22s ease;cursor:pointer}
+.pinb .r{display:flex;gap:10px;align-items:center;min-height:30px}
+.pinb .l{flex:1;font:400 calc(var(--fs)*16px)/1.5 var(--f-shlok);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.pinb .car{font:600 13px/1 var(--f-ui);color:var(--acc);white-space:nowrap}
+.pinb .full{display:none;max-height:55vh;overflow:auto;padding:6px 0 4px}
+.pinb.open .full{display:block}
+.pinb.open .l{visibility:hidden}
+.pinb.notr .t-mean{display:none}
+.pinb .full .t-shlok{text-align:center;font-size:calc(var(--fs)*17px);line-height:1.8}
+.pinb .full .t-shlok span{display:block}
+.pinb .full .t-mean{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:calc(var(--fs)*15px)}
+.pinb .trt{display:flex;justify-content:flex-end;margin-top:6px}
+.pinb .trt button{min-height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line2);color:var(--acc);font:600 13px/1 var(--f-ui);background:var(--paper)}
+</style>
+<script>
+(()=>{
+const scr=document.querySelector('.scr'),view=document.getElementById('view');
+if(!scr||!view)throw new Error('verse strip: the app shell (.scr / #view) is missing');
+const pin=document.createElement('div');pin.className='pinb';pin.setAttribute('role','button');scr.appendChild(pin);
+const L={full:'Full ▾',less:'Less ▴',hide:'Hide translation',show:'Show translation'};
+const trOn=()=>{try{return localStorage.getItem('ss-tr')!=='0'}catch(e){return true}};
+let last=0;
+const rt=()=>!!view.querySelector('.shk');
+function upd(){
+  const on=rt();scr.classList.toggle('rt',on);
+  if(!on){scr.classList.remove('bh');pin.classList.remove('on','open');pin.innerHTML='';return}
+  const h=view.querySelector('.stick'),pt=scr.classList.contains('bh')||!h?0:h.offsetHeight;
+  const s=view.querySelector('.shk'),out=s.getBoundingClientRect().bottom<view.getBoundingClientRect().top+pt+2;
+  // filled only while shown: no hidden second copy of the verse and its translation in the page
+  if(out&&!pin.firstChild)fill();
+  if(!out){pin.classList.remove('open');pin.innerHTML=''}
+  pin.classList.toggle('on',out);pin.style.top=(view.offsetTop+pt)+'px';
+}
+function fill(){
+  const s=view.querySelector('.shk');if(!s)return;
+  const num=s.querySelector('.num')?.textContent||'',sk=s.querySelector('.sk')?.innerHTML||'',mn=s.querySelector('.t-mean')?.innerHTML||'',first=s.querySelector('.sk span')?.textContent||'',tr=trOn(),o=pin.classList.contains('open');
+  pin.classList.toggle('notr',!tr);
+  pin.innerHTML=`<div class="r"><span class="num">${num}</span><span class="l t-shlok">${first}</span><span class="car">${o?L.less:L.full}</span></div><div class="full"><div class="t-shlok">${sk}</div><div class="t-mean">${mn}</div><div class="trt"><button data-x="tr">${tr?L.hide:L.show}</button></div></div>`;
+}
+new MutationObserver(()=>{pin.innerHTML='';upd()}).observe(view,{childList:true});
+view.addEventListener('scroll',()=>{const y=view.scrollTop;if(rt()){if(y>last+6&&y>80)scr.classList.add('bh');else if(y<last-6||y<40)scr.classList.remove('bh')}last=y;upd()},{passive:true});
+pin.addEventListener('click',e=>{
+  const b=e.target.closest('[data-x=tr]');
+  if(b){const hide=!pin.classList.contains('notr');try{localStorage.setItem('ss-tr',hide?'0':'1')}catch(er){console.error('the translation switch could not be kept',er)}pin.classList.toggle('notr',hide);b.textContent=hide?L.show:L.hide;return}
+  const o=pin.classList.toggle('open');pin.querySelector('.car').textContent=o?L.less:L.full;
+});
+upd();
+})();
+</script>
 </body>
 </html>
