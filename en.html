@@ -139,6 +139,8 @@ details.syn b{font-weight:500;color:var(--acc)}
 details.syn .wo{text-decoration:underline dashed;text-underline-offset:4px}
 details.syn sup{color:var(--acc)}
 details.syn p.wo-n{font-size:13.5px;line-height:1.5;margin-top:8px}
+details.syn.av .avp b{font-weight:500;color:var(--acc)}
+details.syn.av .avs{display:block;margin-top:8px;font-size:12.5px;line-height:1.5;opacity:.85}
 .pair{margin-bottom:12px;padding-left:12px;border-left:2px solid var(--line2)}
 .pair .t-shlok{display:block;line-height:1.7;margin-bottom:2px}
 .pair .t-mean{display:block;color:var(--ink2);font-size:calc(var(--fs)*15.5px)}
@@ -704,9 +706,19 @@ function synHtml(v){
   return `<details class="syn"><summary>Word for word</summary><p>${v.w.split(/;\s*/).filter(Boolean).map(x=>{const i=x.indexOf('—'),o=i>0&&mine(x.slice(0,i),x.slice(i+1));
     return i>0?`<b>${esc(x.slice(0,i))}</b>—${o?`<span class="wo">${esc(x.slice(i+1))}</span><sup>*</sup>`:esc(x.slice(i+1))}`:esc(x)}).join('; ')}</p>${wo.map(o=>`<p class="wo-n">* Our Hindi for ‘${esc(o[0])}’: the printed Hindi book has English here (“${esc(o[2])}”). To review.</p>`).join('')}</details>`;
 }
+// 12-29 the user chose design B (design-preview/av, "एक के नीचे एक"): अन्वय ▾ above शब्दार्थ ▾, in the reader and in the
+// commentary view. v.av = the अन्वय (Sanskrit words in prose order, each meaning in brackets), v.avn = "verses a-b
+// together", d.avs = its source (export_gita.py; Narayana Maharaja's Gita). Closed until tapped, like शब्दार्थ.
+const avWords=t=>esc(t).split(/(\([^)]*\))/).map(x=>x.startsWith('(')?x:(x.trim()?`<b>${x.trim()}</b>`:'')).join(' ');
+function avHtml(v){
+  if(!v.av)return '';
+  const d=CH.get(ckey(S.p.c,S.p.ch));
+  return `<details class="syn av"><summary>Anvaya (prose order)</summary><div class="avp">${v.av.split('\n').map(t=>`<p>${avWords(t)}</p>`).join('')}${v.avn?`<span class="avs">${esc(v.avn)}</span>`:''}${d&&d.avs?`<span class="avs">Anvaya: ${esc(d.avs)}</span>`:''}</div></details>`;
+}
+const wordsHtml=v=>avHtml(v)+synHtml(v);
 function shlokBody(v){
-  if(S.lay==='line')return `<div>${v.l.map(x=>`<div class="pair"><span class="t-shlok">${esc(x[0])}</span><span class="t-mean">${esc(x[1])}</span></div>`).join('')}</div>${synHtml(v)}`;
-  return `<div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>${synHtml(v)}<div class="rule">${ic('lotus')}</div><div class="mn t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div>`;
+  if(S.lay==='line')return `<div>${v.l.map(x=>`<div class="pair"><span class="t-shlok">${esc(x[0])}</span><span class="t-mean">${esc(x[1])}</span></div>`).join('')}</div>${wordsHtml(v)}`;
+  return `<div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>${wordsHtml(v)}<div class="rule">${ic('lotus')}</div><div class="mn t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div>`;
 }
 // what the Hindi of a chapter is: BBT's printed Hindi for the verse meanings where the chapter has it
 function machineNote(d){
@@ -788,7 +800,7 @@ function tikaView(d){
   const {c,ch}=S.p,v=d.v[S.n-1],vs=voicesFor(d,S.n),key=vk(c,ch,v.n);
   markRead(c,ch,S.n,v.l[0][0]);
   let h=`<div class="shk"><div class="hd"><span class="num">${rfk(key)}</span>${v.sp?`<span class="t-label">${esc(v.sp)}</span>`:''}</div>
-    <div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>
+    <div class="sk t-shlok">${v.l.map(x=>`<span>${esc(x[0])}</span>`).join('')}</div>${wordsHtml(v)}
     <div class="t-mean">${v.l.map(x=>esc(x[1])).join(' ')}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span>${v.rd?'<span class="chip n">old draft</span>':''}${v.ve?'<span class="chip n">in English</span>':''}</span><button class="cpy" data-a="copy">${ic('copy')}Copy</button></div></div>${noteHTML(key)}`;
   if(!vs.length){
     const nx=d.v.find(x=>x.n>S.n&&voicesFor(d,x.n).length),pv=[...d.v].reverse().find(x=>x.n<S.n&&voicesFor(d,x.n).length);
